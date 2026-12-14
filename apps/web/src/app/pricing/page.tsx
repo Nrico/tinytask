@@ -2,18 +2,20 @@
 
 import React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Check, X, Loader2 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 
 export default function PricingPage() {
+    const router = useRouter();
     const { user, upgradeToPro, isLoading } = useAuth();
     const isPro = user?.plan === 'pro';
 
     const handleProAction = () => {
         if (isPro) {
-            window.location.href = '/dashboard';
+            router.push('/dashboard');
         } else {
             upgradeToPro();
         }

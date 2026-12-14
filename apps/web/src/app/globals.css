@@ -360,3 +360,24 @@
     border-radius: 0 20px 0 0;
   }
 }
+/* Shared workspaces: keep controls readable and both editor panels reachable. */
+@media screen {
+  .tool-workspace :is(label, button, select) { font-size: max(0.875rem, 1em); }
+  .tool-workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea) { font-size: 1rem; }
+  .tool-options :is(input:not([type=checkbox]):not([type=radio]), select) { min-height: 2.75rem; }
+  .tool-options [class~="text-xs"], .tool-options [class~="text-[10px]"], .tool-options [class~="text-[11px]"] { font-size: 0.875rem; }
+  .tool-preview { overflow-x: auto; }
+  .tool-preview > div { width: 100%; min-width: 0; }
+  .tool-preview textarea { min-height: 16rem; }
+  .tool-workspace :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+@media print {
+  .tool-workspace, .tool-preview { height: auto !important; overflow: visible !important; max-width: none !important; }
+}
+
+@media screen and (max-width: 767px) {
+  #invoice-print-area { min-width: 36rem; }
+}

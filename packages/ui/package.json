@@ -71,6 +71,10 @@
     "./theme.css": {
       "import": "./theme.css",
       "require": "./theme.css"
+    },
+    "./layouts/tool-catalog": {
+      "import": "./layouts/tool-catalog.ts",
+      "require": "./layouts/tool-catalog.ts"
     }
   },
   "peerDependencies": {

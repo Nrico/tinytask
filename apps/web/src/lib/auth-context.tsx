@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from 'next/navigation';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { auth, db, googleProvider } from './firebase';
 import { 
@@ -35,6 +36,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+    const router = useRouter();
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -130,7 +132,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         try {
             const token = await auth.currentUser?.getIdToken();
             if (!token) {
-                window.location.href = '/login?plan=pro';
+                router.push('/login?plan=pro');
                 return;
             }
             const res = await fetch('/api/checkout', {

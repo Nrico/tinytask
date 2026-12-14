@@ -308,7 +308,7 @@ export default function DataPayloadSanitizerPage() {
           {/* Result split panels */}
           <div className="flex-1 flex flex-col md:flex-row gap-6 overflow-hidden">
             {/* Sanitized Text Panel */}
-            <div className="flex-1 flex flex-col bg-white rounded-xl border shadow-xs overflow-hidden">
+            <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
               <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
@@ -321,11 +321,11 @@ export default function DataPayloadSanitizerPage() {
                   className="h-8 gap-1 text-xs"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                  {copied ? "Copied!" : "Copy Output"}
+                  {copied ? "Copied!" : "Copy result"}
                 </Button>
               </div>
               
-              <textarea
+              <textarea aria-label="Result"
                 readOnly
                 value={sanitizedText}
                 className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/10 text-slate-700 cursor-text"
@@ -334,7 +334,7 @@ export default function DataPayloadSanitizerPage() {
             </div>
 
             {/* Bloated XML/HTML Panel */}
-            <div className="flex-1 flex flex-col bg-white rounded-xl border shadow-xs overflow-hidden">
+            <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
               <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <FileCode className="w-3.5 h-3.5 text-primary/70" />

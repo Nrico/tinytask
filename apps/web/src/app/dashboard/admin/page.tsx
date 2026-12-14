@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,20 +30,7 @@ export default function AdminDashboardPage() {
     const [error, setError] = useState('');
     const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-    // Redirect users who are not administrators
-    useEffect(() => {
-        if (!isAuthLoading) {
-            if (!user) {
-                router.push('/login');
-            } else if (user.role !== 'admin') {
-                router.push('/dashboard');
-            } else {
-                fetchUsers();
-            }
-        }
-    }, [user, isAuthLoading, router]);
-
-    const fetchUsers = async () => {
+    const fetchUsers = useCallback(async () => {
         setIsLoading(true);
         setError('');
         try {
@@ -73,7 +60,20 @@ export default function AdminDashboardPage() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, []);
+
+    // Redirect users who are not administrators
+    useEffect(() => {
+        if (!isAuthLoading) {
+            if (!user) {
+                router.push('/login');
+            } else if (user.role !== 'admin') {
+                router.push('/dashboard');
+            } else {
+                fetchUsers();
+            }
+        }
+    }, [user, isAuthLoading, router, fetchUsers]);
 
     const handleUpdateUser = async (targetUid: string, updates: { plan?: 'free' | 'pro'; role?: 'user' | 'admin' }) => {
         setActionLoading(`${targetUid}-${updates.plan !== undefined ? 'plan' : 'role'}`);

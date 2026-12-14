@@ -1,264 +1,205 @@
-"use client"
+"use client";
 
-import React, { useState, useMemo } from "react"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { 
-    QrCode, 
-    FileSpreadsheet, 
-    FileText, 
-    Heart, 
-    Search, 
-    Star, 
-    Shield, 
-    Zap, 
-    Sparkles 
-} from "lucide-react"
-import { ToolCard } from "@/components/ui/tool-card"
-import { ALL_TOOLS } from "@/components/layout/header"
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { Search, X, ShieldCheck } from "lucide-react";
+import { ToolCard } from "@/components/ui/tool-card";
+import { ALL_TOOLS } from "@/components/layout/header";
+
+const categories = [
+  { id: "all", name: "All tools" },
+  { id: "text", name: "Text & writing" },
+  { id: "data", name: "Spreadsheets & data" },
+  { id: "print", name: "Documents & print" },
+  { id: "digital", name: "Images & everyday tools" },
+];
+const popular = [
+  "whitespace-compressor",
+  "invoice-swift",
+  "qr-generator",
+  "pixel-pruner",
+];
+const experiments = new Set([
+  "brochure-builder",
+  "jar-label-generator",
+  "pixel-pruner",
+  "label-creator",
+  "table-tuner",
+  "greeting-card",
+  "team-taggler",
+  "name-tent",
+  "word-formatter",
+  "zone-zapper",
+]);
 
 export default function Home() {
-    const [activeCategory, setActiveCategory] = useState<"all" | "print" | "data" | "text" | "digital">("all")
-    const [searchQuery, setSearchQuery] = useState("")
+  const [category, setCategory] = useState("all");
+  const [query, setQuery] = useState("");
+  const filteredTools = useMemo(() => {
+    const words = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+    return ALL_TOOLS.filter(
+      (tool) =>
+        (category === "all" || tool.category === category) &&
+        words.every((word) =>
+          `${tool.name} ${tool.description} ${tool.keywords.join(" ")}`
+            .toLocaleLowerCase()
+            .includes(word),
+        ),
+    );
+  }, [category, query]);
 
-    // Filter tools based on activeCategory and searchQuery
-    const filteredTools = useMemo(() => {
-        return ALL_TOOLS.filter(tool => {
-            const matchesCategory = activeCategory === "all" || tool.category === activeCategory;
-            const matchesSearch = searchQuery.trim() === "" ||
-                tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                tool.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                tool.keywords.some(k => k.toLowerCase().includes(searchQuery.toLowerCase()));
-            return matchesCategory && matchesSearch;
-        });
-    }, [activeCategory, searchQuery]);
-
-    // Categories config
-    const categories = [
-        { id: "all", name: "All Tools", count: ALL_TOOLS.length, icon: Star },
-        { id: "print", name: "Office & Print", count: ALL_TOOLS.filter(t => t.category === "print").length, icon: FileText },
-        { id: "data", name: "Data & Sheets", count: ALL_TOOLS.filter(t => t.category === "data").length, icon: FileSpreadsheet },
-        { id: "text", name: "Text Cleaners", count: ALL_TOOLS.filter(t => t.category === "text").length, icon: Sparkles },
-        { id: "digital", name: "Digital Assets", count: ALL_TOOLS.filter(t => t.category === "digital").length, icon: QrCode },
-    ];
-
-    return (
-        <main className="flex-1">
-            {/* Hero Section */}
-            <section className="relative w-full border-b border-border/20 bg-none lg:bg-[url('/hero_image_1.jpg')] lg:bg-no-repeat lg:bg-cover lg:bg-[position:right_50%] overflow-hidden">
-                <div className="container mx-auto px-4 py-12 md:py-16 lg:py-20 sm:px-6 lg:px-8">
-                    <div className="space-y-6 text-left max-w-xl relative z-10">
-                        <div className="eyebrow">Simple tools. Real work.</div>
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[0.95] text-foreground">
-                            Tiny tools for <span className="text-primary block mt-1">big tasks.</span>
-                        </h1>
-                        <p className="text-sm md:text-base text-muted-foreground leading-relaxed max-w-md">
-                            A suite of simple, practical tools that help you clean files, format data, build documents, and get work done faster.
-                        </p>
-                        <div className="flex flex-wrap gap-4 pt-2">
-                            <a href="#categories">
-                                <Button size="lg" className="h-11 px-6 bg-primary hover:bg-primary/95 text-primary-foreground font-bold rounded-xl text-sm transition-all shadow-sm">
-                                    Explore tools
-                                </Button>
-                            </a>
-                            <a href="#pricing">
-                                <Button size="lg" variant="outline" className="h-11 px-6 border-border hover:bg-muted/30 text-foreground bg-card/50 font-bold rounded-xl text-sm transition-all shadow-sm">
-                                    View pricing
-                                </Button>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Categories Section */}
-            <section id="categories" className="container mx-auto px-4 py-16 sm:px-6 lg:px-8 border-t border-border/20">
-                <div className="flex justify-center mb-10">
-                    <h2 className="paper-label">Browse by category</h2>
-                </div>
-
-                {/* Category tabs grid styled as folders */}
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-10">
-                    {categories.map(cat => {
-                        const IconComponent = cat.icon;
-                        const isActive = activeCategory === cat.id;
-                        return (
-                            <button
-                                key={cat.id}
-                                onClick={() => setActiveCategory(cat.id as "all" | "print" | "data" | "text" | "digital")}
-                                className={`category-card text-left focus:outline-none cursor-pointer ${
-                                    isActive
-                                        ? "ring-2 ring-primary border-primary shadow-md translate-y-[-2px] bg-card"
-                                        : "bg-card/70"
-                                }`}
-                            >
-                                <span className="icon text-primary">
-                                    <IconComponent className="w-6 h-6" />
-                                </span>
-                                <h3 className="font-extrabold text-sm text-foreground">{cat.name}</h3>
-                                <span className="count text-[10px] px-2 py-0.5 rounded-full font-bold bg-primary/10 text-primary">
-                                    {cat.count} tools
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
-
-                {/* Fuzzy Search and Tool count summary */}
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8 bg-card/45 border border-border/60 rounded-xl p-4 shadow-sm">
-                    <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                        Showing {filteredTools.length} {filteredTools.length === 1 ? 'tool' : 'tools'}
-                    </div>
-                    
-                    <div className="relative w-full md:max-w-md">
-                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground/60 pointer-events-none" />
-                        <input
-                            type="text"
-                            placeholder="Type to filter tools..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl text-sm focus:bg-card focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all text-foreground"
-                        />
-                    </div>
-                </div>
-
-                {/* Tools Grid */}
-                {filteredTools.length > 0 ? (
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 transition-all duration-300">
-                        {filteredTools.map(tool => (
-                            <ToolCard
-                                key={tool.slug}
-                                title={tool.name}
-                                description={tool.description}
-                                icon={<tool.icon className="w-6 h-6" />}
-                                href={`/tools/${tool.slug}`}
-                                isPreview={
-                                    tool.slug === 'brochure-builder' || 
-                                    tool.slug === 'jar-label-generator' || 
-                                    tool.slug === 'pixel-pruner' || 
-                                    tool.slug === 'label-creator' || 
-                                    tool.slug === 'table-tuner' || 
-                                    tool.slug === 'greeting-card' || 
-                                    tool.slug === 'team-taggler' || 
-                                    tool.slug === 'name-tent' || 
-                                    tool.slug === 'word-formatter' || 
-                                    tool.slug === 'zone-zapper'
-                                }
-                            />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="text-center py-16 bg-card/30 border border-dashed border-border rounded-2xl">
-                        <p className="text-muted-foreground text-sm font-semibold">No tools found matching your criteria.</p>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                                setActiveCategory("all");
-                                setSearchQuery("");
-                            }}
-                            className="mt-4 text-primary text-xs font-bold hover:bg-muted/40"
-                        >
-                            Clear filters
-                        </Button>
-                    </div>
-                )}
-            </section>
-
-            {/* Why Section */}
-            <section id="why" className="container mx-auto px-4 py-16 sm:px-6 lg:px-8 border-t border-border/20">
-                <div className="flex justify-center mb-12">
-                    <h2 className="paper-label">Why TinyTask?</h2>
-                </div>
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                    <article className="border border-border bg-card/65 rounded-2xl p-6 shadow-sm flex gap-4 items-start">
-                        <span className="p-3 bg-primary/10 rounded-xl text-primary mt-1">
-                            <Heart className="w-5 h-5" />
-                        </span>
-                        <div className="space-y-1">
-                            <h3 className="font-bold text-base text-foreground">Simple</h3>
-                            <p className="text-xs text-muted-foreground leading-relaxed">Easy to use. No clutter. Just single-purpose tools that work perfectly.</p>
-                        </div>
-                    </article>
-                    <article className="border border-border bg-card/65 rounded-2xl p-6 shadow-sm flex gap-4 items-start">
-                        <span className="p-3 bg-primary/10 rounded-xl text-primary mt-1">
-                            <Zap className="w-5 h-5" />
-                        </span>
-                        <div className="space-y-1">
-                            <h3 className="font-bold text-base text-foreground">Fast</h3>
-                            <p className="text-xs text-muted-foreground leading-relaxed">Runs completely inside your browser. No loading bars, instant results.</p>
-                        </div>
-                    </article>
-                    <article className="border border-border bg-card/65 rounded-2xl p-6 shadow-sm flex gap-4 items-start">
-                        <span className="p-3 bg-primary/10 rounded-xl text-primary mt-1">
-                            <Shield className="w-5 h-5" />
-                        </span>
-                        <div className="space-y-1">
-                            <h3 className="font-bold text-base text-foreground">Private</h3>
-                            <p className="text-xs text-muted-foreground leading-relaxed">Your files stay on your device. We do not store or see your data.</p>
-                        </div>
-                    </article>
-                    <article className="border border-border bg-card/65 rounded-2xl p-6 shadow-sm flex gap-4 items-start">
-                        <span className="p-3 bg-primary/10 rounded-xl text-primary mt-1">
-                            <Star className="w-5 h-5" />
-                        </span>
-                        <div className="space-y-1">
-                            <h3 className="font-bold text-base text-foreground">Useful</h3>
-                            <p className="text-xs text-muted-foreground leading-relaxed">Practical micro-utilities designed to solve real daily office tasks.</p>
-                        </div>
-                    </article>
-                </div>
-            </section>
-
-            {/* Pricing Section */}
-            <section id="pricing" className="container mx-auto px-4 py-16 sm:px-6 lg:px-8 border-t border-border/20 max-w-4xl">
-                <div className="flex justify-center mb-12">
-                    <h2 className="paper-label">Simple pricing</h2>
-                </div>
-                <div className="grid gap-8 sm:grid-cols-2">
-                    <article className="relative border border-border bg-card/80 rounded-2xl p-8 shadow-sm flex flex-col justify-between min-h-[320px]">
-                        <div>
-                            <h3 className="font-extrabold text-xl text-foreground">Free Plan</h3>
-                            <p className="text-sm text-muted-foreground mt-2 leading-relaxed">Essential tools for everyday task automation.</p>
-                            <div className="text-4xl font-black tracking-tight text-foreground mt-6">$0<small className="text-sm text-muted-foreground font-semibold"> /mo</small></div>
-                            
-                            <ul className="mt-6 space-y-2 text-xs text-muted-foreground font-semibold">
-                                <li className="flex items-center gap-2">✓ Access to standard tools</li>
-                                <li className="flex items-center gap-2">✓ 100% private browser processing</li>
-                                <li className="flex items-center gap-2">✓ Unlimited standard exports</li>
-                            </ul>
-                        </div>
-                        <a href="#categories" className="mt-8">
-                            <Button className="w-full text-xs font-bold border border-border hover:bg-muted/40 text-foreground bg-card/50 h-10 rounded-xl cursor-pointer">
-                                Get started
-                            </Button>
-                        </a>
-                    </article>
-
-                    <article className="relative border-2 border-primary bg-card rounded-2xl p-8 shadow-md flex flex-col justify-between min-h-[320px]">
-                        <span className="absolute top-0 right-6 translate-y-[-50%] bg-primary text-primary-foreground text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                            Popular
-                        </span>
-                        <div>
-                            <h3 className="font-extrabold text-xl text-foreground">Pro Plan</h3>
-                            <p className="text-sm text-muted-foreground mt-2 leading-relaxed">Unlock advanced file operations and bulk formatting.</p>
-                            <div className="text-4xl font-black tracking-tight text-foreground mt-6">$9<small className="text-sm text-muted-foreground font-semibold"> /mo</small></div>
-                            
-                            <ul className="mt-6 space-y-2 text-xs text-muted-foreground/90 font-semibold">
-                                <li className="flex items-center gap-2">✓ Everything in Free</li>
-                                <li className="flex items-center gap-2">✓ Advanced print tools &amp; layouts</li>
-                                <li className="flex items-center gap-2">✓ High-res vector code downloads</li>
-                                <li className="flex items-center gap-2">✓ PDF invoice customization &amp; reports</li>
-                            </ul>
-                        </div>
-                        <Link href="/login" className="mt-8">
-                            <Button className="w-full text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground h-10 rounded-xl cursor-pointer">
-                                Upgrade to Pro
-                            </Button>
-                        </Link>
-                    </article>
-                </div>
-            </section>
-        </main>
-    )
+  return (
+    <main id="main-content">
+      <section className="border-b bg-card/50">
+        <div className="container mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+          <p className="mb-3 text-sm font-semibold text-primary">
+            Simple tools for everyday tasks
+          </p>
+          <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+            What do you need to get done?
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+            Clean up text, fix a spreadsheet, make an invoice, or resize a
+            photo. Pick a tool and start right away.
+          </p>
+          <div className="relative mt-7 max-w-2xl">
+            <Search
+              className="pointer-events-none absolute left-4 top-4 h-5 w-5 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <label className="sr-only" htmlFor="tool-search">
+              Find a tool by task
+            </label>
+            <input
+              id="tool-search"
+              type="search"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setCategory("all");
+              }}
+              placeholder="Try ‘invoice’, ‘extra spaces’, or ‘resize image’"
+              className="min-h-14 w-full rounded-xl border bg-background py-3 pl-12 pr-12 text-base shadow-sm focus-visible:outline-2 focus-visible:outline-ring"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-1 top-1 flex h-12 w-11 items-center justify-center rounded-lg hover:bg-muted"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            <span>No sign-in needed for standard tools</span>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Files are
+              processed in your browser
+            </span>
+          </div>
+          {!query && (
+            <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+              <span className="mr-1 text-muted-foreground">Start with:</span>
+              {popular.map((slug) => {
+                const tool = ALL_TOOLS.find((tool) => tool.slug === slug)!;
+                return (
+                  <Link
+                    key={slug}
+                    href={`/tools/${slug}`}
+                    className="rounded-full border bg-background px-3 py-2 font-medium hover:border-primary hover:text-primary"
+                  >
+                    {tool.name}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+      <section
+        id="categories"
+        aria-labelledby="tools-heading"
+        className="container mx-auto max-w-6xl scroll-mt-20 px-4 py-8 sm:px-6 lg:px-8"
+      >
+        <h2 id="tools-heading" className="text-2xl font-bold">
+          Find your tool
+        </h2>
+        <div
+          role="group"
+          aria-label="Tool categories"
+          className="my-5 flex flex-wrap gap-2"
+        >
+          {categories.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={category === item.id}
+              onClick={() => setCategory(item.id)}
+              className={`min-h-11 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring ${category === item.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary"}`}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
+        <p role="status" className="mb-5 text-sm text-muted-foreground">
+          {filteredTools.length} {filteredTools.length === 1 ? "tool" : "tools"}
+          {query.trim()
+            ? ` matching “${query.trim()}”`
+            : " to help with your next task"}
+        </p>
+        {filteredTools.length ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredTools.map((tool) => (
+              <ToolCard
+                key={tool.slug}
+                title={tool.name}
+                description={tool.description}
+                icon={<tool.icon className="h-5 w-5" />}
+                href={`/tools/${tool.slug}`}
+                isPreview={experiments.has(tool.slug)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed bg-card p-8 text-center">
+            <h3 className="text-lg font-semibold">No matching tools yet</h3>
+            <p className="mt-2 text-muted-foreground">
+              Try a shorter search, such as “text”, “photo”, or “labels”.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setCategory("all");
+              }}
+              className="mt-4 min-h-11 rounded-lg border px-4 font-semibold text-primary"
+            >
+              Show all tools
+            </button>
+          </div>
+        )}
+      </section>
+      <section
+        id="pricing"
+        className="container mx-auto max-w-6xl px-4 pb-10 sm:px-6 lg:px-8"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-6">
+          <div>
+            <h2 className="text-lg font-semibold">Start with the free tools</h2>
+            <p className="mt-1 text-base text-muted-foreground">
+              Standard tools and exports are free. Pro adds advanced options.
+            </p>
+          </div>
+          <Link
+            href="/pricing"
+            className="inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-semibold text-primary hover:bg-muted"
+          >
+            Compare plans
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
 }

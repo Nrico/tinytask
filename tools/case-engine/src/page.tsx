@@ -273,9 +273,14 @@ export default function CaseEnginePage() {
     setStats({ chars: 0, words: 0, lines: 0 })
   }
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!outputText) return
-    navigator.clipboard.writeText(outputText)
+    try {
+      await navigator.clipboard.writeText(outputText)
+    } catch {
+      window.alert("Could not copy. Select the result and copy it manually.")
+      return
+    }
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -326,7 +331,7 @@ export default function CaseEnginePage() {
                 <Type className="w-4 h-4 text-emerald-500" />
                 <div>
                   <div className="font-semibold font-sans">Title Case</div>
-                  <div className="text-[10px] text-muted-foreground font-normal">e.g. Case Engine Sample</div>
+                  <div className="text-[10px] text-muted-foreground font-normal">e.g. Case Engine Try an example</div>
                 </div>
               </Button>
 
@@ -442,9 +447,9 @@ export default function CaseEnginePage() {
         </div>
       }
       previewContent={
-        <div className="flex flex-col md:flex-row gap-6 w-full h-[calc(100vh-140px)] min-h-[300px]">
+        <div className="flex flex-col xl:flex-row gap-5 w-full min-h-[36rem] xl:h-[42rem]">
           {/* Input Panel */}
-          <div className="flex-1 flex flex-col bg-white rounded-xl border shadow-xs overflow-hidden">
+          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
             <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Scissors className="w-3.5 h-3.5 text-slate-400" />
@@ -468,7 +473,7 @@ export default function CaseEnginePage() {
               </div>
             </div>
             
-            <textarea
+            <textarea aria-label="Your text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-transparent text-slate-800"
@@ -477,7 +482,7 @@ export default function CaseEnginePage() {
           </div>
 
           {/* Clean Output Panel */}
-          <div className="flex-1 flex flex-col bg-white rounded-xl border shadow-xs overflow-hidden">
+          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
             <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Type className="w-3.5 h-3.5 text-slate-400" />
@@ -490,11 +495,11 @@ export default function CaseEnginePage() {
                 className="h-8 gap-1 text-xs"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                {copied ? "Copied!" : "Copy Output"}
+                {copied ? "Copied!" : "Copy result"}
               </Button>
             </div>
             
-            <textarea
+            <textarea aria-label="Result"
               readOnly
               value={outputText}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/20 text-slate-700 cursor-text"

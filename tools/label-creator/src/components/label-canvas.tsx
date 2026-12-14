@@ -160,7 +160,7 @@ export function LabelCanvas({
     return (
         <div className="flex items-center justify-center overflow-auto bg-muted/20 p-8 rounded-lg border border-dashed min-h-[500px]">
             <div
-                className="relative bg-white shadow-lg print:shadow-none mx-auto"
+                id="label-sheet-print-area" className="relative bg-white shadow-lg print:shadow-none mx-auto shrink-0"
                 style={{
                     width: `${sheet.width}mm`,
                     height: `${sheet.height}mm`,

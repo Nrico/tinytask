@@ -1,5 +1,6 @@
 "use client"
 
+import { formatCalendarDate, localDateInputValue } from "@tinytask/utils";
 import React, { useState, useEffect } from 'react';
 import { Button } from '@tinytask/ui/buttons/button';
 import { Input } from '@tinytask/ui/forms/input';
@@ -52,13 +53,15 @@ export default function InvoiceSwiftPage() {
     const [clientName, setClientName] = useState('Client Name');
     const [clientDetails, setClientDetails] = useState('456 Client Ave\nCity, State, Zip');
     const [invoiceNumber, setInvoiceNumber] = useState('INV-001');
-    const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+    const [date, setDate] = useState('');
     const [taxRate, setTaxRate] = useState(0);
     const [currency, setCurrency] = useState('$');
     const [paymentTerms, setPaymentTerms] = useState('Payment is due within 30 days of invoice date.');
     const [lineItems, setLineItems] = useState<LineItem[]>([
         { id: '1', description: 'Service Rendered', quantity: 1, rate: 100 }
     ]);
+
+    useEffect(() => { setDate(localDateInputValue()); }, []);
 
     // Calculations
     const subtotal = lineItems.reduce((acc, item) => acc + (item.quantity * item.rate), 0);
@@ -284,6 +287,7 @@ export default function InvoiceSwiftPage() {
                 }
                 previewContent={
                     <div className="w-full max-w-3xl my-auto p-4 md:p-0">
+                        <p className="mb-3 text-sm text-muted-foreground lg:hidden print:hidden">Scroll sideways to view the full invoice.</p>
                         <div id="invoice-print-area" className="bg-white text-black p-8 md:p-12 shadow-lg border rounded-xl min-h-[840px] print:shadow-none print:border-none print:rounded-none">
                             {/* Invoice Header */}
                             <div className="flex justify-between items-start mb-12">
@@ -309,7 +313,7 @@ export default function InvoiceSwiftPage() {
                                 </div>
                                 <div className="text-right">
                                     <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Date</p>
-                                    <p className="font-semibold text-sm text-slate-800">{new Date(date).toLocaleDateString()}</p>
+                                    <p className="font-semibold text-sm text-slate-800">{formatCalendarDate(date) || "Choose a date"}</p>
                                 </div>
                             </div>
 
@@ -379,7 +383,7 @@ export default function InvoiceSwiftPage() {
                         style={{ backgroundColor: isBrandedSession ? 'var(--primary)' : undefined }}
                         size="lg"
                     >
-                        <Printer className="w-5 h-5" /> Print Invoice
+                        <Printer className="w-5 h-5" /> Print or save PDF
                     </Button>
                 }
             />

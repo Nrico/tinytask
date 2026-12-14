@@ -20,26 +20,28 @@ export function StyleSelector({ selectedStyle, onSelect }: StyleSelectorProps) {
         },
         {
             id: 'apa',
-            label: 'APA Style',
-            description: 'Times New Roman, double spaced, indented paragraphs. Standard for academic papers.',
+            label: 'Academic',
+            description: 'Times New Roman, double spaced, indented paragraphs. A starting point for papers; check your required style guide.',
             icon: <BookOpen className="w-6 h-6" />,
         },
         {
             id: 'legal',
-            label: 'Legal Document',
-            description: 'Arial, single spaced, justified text. Professional look for contracts.',
+            label: 'Formal',
+            description: 'Arial, single spaced, justified text. A compact style for formal documents.',
             icon: <Scale className="w-6 h-6" />,
         },
     ];
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3">
             {styles.map((style) => (
-                <div
+                <button
+                    type="button"
+                    aria-pressed={selectedStyle === style.id}
                     key={style.id}
                     onClick={() => onSelect(style.id)}
                     className={cn(
-                        "cursor-pointer rounded-lg border-2 p-4 hover:bg-muted/50 transition-all",
+                        "text-left cursor-pointer rounded-lg border-2 p-4 hover:bg-muted/50 transition-all",
                         selectedStyle === style.id ? "border-primary bg-primary/5" : "border-muted"
                     )}
                 >
@@ -55,7 +57,7 @@ export function StyleSelector({ selectedStyle, onSelect }: StyleSelectorProps) {
                     <p className="text-sm text-muted-foreground">
                         {style.description}
                     </p>
-                </div>
+                </button>
             ))}
         </div>
     );
