@@ -1,4 +1,5 @@
 "use client";
+import { NativeSelect } from "@tinytask/ui/forms/native-select";
 
 import React, { useState } from "react";
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout";
@@ -68,7 +69,7 @@ export default function TeamTagglerPage() {
         <div className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="team-mode">What would you like to do?</Label>
-            <select
+            <NativeSelect
               id="team-mode"
               value={mode}
               onChange={(e) => {
@@ -79,7 +80,7 @@ export default function TeamTagglerPage() {
             >
               <option value="pick">Pick a name</option>
               <option value="groups">Make teams</option>
-            </select>
+            </NativeSelect>
           </div>
           {mode === "groups" && (
             <div className="space-y-2">

@@ -1,4 +1,5 @@
 "use client";
+import { NativeSelect } from "@tinytask/ui/forms/native-select";
 
 import React, { useEffect, useState } from "react";
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout";
@@ -127,7 +128,7 @@ export default function ZoneZapperPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="meeting-city">Add a city ({cities.length}/4)</Label>
-            <select
+            <NativeSelect
               id="meeting-city"
               className="min-h-11 w-full rounded-lg border bg-background px-3 text-base"
               disabled={cities.length >= 4}
@@ -145,7 +146,7 @@ export default function ZoneZapperPage() {
                   </option>
                 ),
               )}
-            </select>
+            </NativeSelect>
           </div>
         </div>
       }

@@ -1,16 +1,19 @@
 "use client"
+import { ToolPanel } from "@tinytask/ui/layouts/tool-panel";
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import React, { useState, useEffect } from "react"
 import { Button } from "@tinytask/ui/buttons/button"
 import { Label } from "@tinytask/ui/forms/label"
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout"
 import { Card, CardContent } from "@tinytask/ui/cards/card"
-import { 
-  Clipboard, 
-  Check, 
-  Trash2, 
-  Sparkles, 
-  Type, 
+import {
+  Clipboard,
+  Check,
+  Trash2,
+  Sparkles,
+  Type,
   Scissors,
   Baseline,
   ChevronDown
@@ -26,19 +29,18 @@ let's check the formatting of this list:
 `
 
 const MINOR_WORDS = [
-  "a", "an", "the", "and", "but", "or", "for", "nor", "on", "at", 
+  "a", "an", "the", "and", "but", "or", "for", "nor", "on", "at",
   "to", "by", "in", "of", "up", "with", "from", "as", "into"
 ]
 
 export default function CaseEnginePage() {
   const [inputText, setInputText] = useState(MOCK_MESSY_TEXT.trim())
   const [outputText, setOutputText] = useState("")
-  
+
   const [caseStyle, setCaseStyle] = useState<CaseStyle>("sentence")
   const [ignoreMinorWords, setIgnoreMinorWords] = useState(true)
   const [standardSentenceSpacing, setStandardSentenceSpacing] = useState(true)
-  
-  const [copied, setCopied] = useState(false)
+
   const [stats, setStats] = useState({
     chars: 0,
     words: 0,
@@ -113,10 +115,10 @@ export default function CaseEnginePage() {
       }
 
       const newSearch = params.toString()
-      const newUrl = newSearch 
+      const newUrl = newSearch
         ? `${window.location.pathname}?${newSearch}`
         : window.location.pathname
-        
+
       window.history.replaceState({ ...window.history.state }, "", newUrl)
     }
   }, [inputText, caseStyle, ignoreMinorWords, standardSentenceSpacing, isLoaded])
@@ -126,10 +128,10 @@ export default function CaseEnginePage() {
     if (!text) return ""
     return text.split("\n").map(para => {
       if (!para.trim()) return para
-      
+
       const parts = para.split(/([.!?]\s*)/)
       let capitalizeNext = true
-      
+
       const cleanedParts = parts.map((part, index) => {
         // Punctuation separator block
         if (index % 2 === 1) {
@@ -138,9 +140,9 @@ export default function CaseEnginePage() {
           }
           return part
         }
-        
+
         if (!part.trim()) return part
-        
+
         let str = part
         const match = str.match(/\S/)
         if (match && match.index !== undefined) {
@@ -148,10 +150,10 @@ export default function CaseEnginePage() {
           // Capitalize first letter, lowercase the rest of the sentence
           str = str.substring(0, idx) + str.charAt(idx).toUpperCase() + str.substring(idx + 1).toLowerCase()
         }
-        
+
         return str
       })
-      
+
       return cleanedParts.join("")
     }).join("\n")
   }
@@ -160,18 +162,18 @@ export default function CaseEnginePage() {
     if (!text) return ""
     return text.split("\n").map(para => {
       if (!para.trim()) return para
-      
+
       const words = para.split(/(\s+)/)
       const processed = words.map((word, idx) => {
         if (word.match(/^\s+$/)) return word
-        
+
         const cleanWord = word.toLowerCase()
         const isFirstOrLast = idx === 0 || idx === words.length - 1
-        
+
         if (ignoreMinor && MINOR_WORDS.includes(cleanWord) && !isFirstOrLast) {
           return cleanWord
         }
-        
+
         return word.charAt(0).toUpperCase() + word.substring(1).toLowerCase()
       })
       return processed.join("")
@@ -208,9 +210,9 @@ export default function CaseEnginePage() {
 
   // Core processing controller
   const runConversion = (
-    text: string, 
-    style: CaseStyle, 
-    ignoreMin: boolean, 
+    text: string,
+    style: CaseStyle,
+    ignoreMin: boolean,
     addSpace: boolean
   ) => {
     if (!text) {
@@ -244,14 +246,14 @@ export default function CaseEnginePage() {
       default:
         result = text
     }
-    
+
     setOutputText(result)
   }
 
   // Re-run whenever settings or input variables shift
   useEffect(() => {
     runConversion(inputText, caseStyle, ignoreMinorWords, standardSentenceSpacing)
-    
+
     // Calculate text stats
     if (inputText) {
       const charCount = inputText.length
@@ -273,17 +275,7 @@ export default function CaseEnginePage() {
     setStats({ chars: 0, words: 0, lines: 0 })
   }
 
-  const handleCopy = async () => {
-    if (!outputText) return
-    try {
-      await navigator.clipboard.writeText(outputText)
-    } catch {
-      window.alert("Could not copy. Select the result and copy it manually.")
-      return
-    }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+
 
   return (
     <ToolLayout
@@ -307,7 +299,7 @@ export default function CaseEnginePage() {
         <div className="space-y-6">
           <div className="space-y-2">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Select Case Style</Label>
-            
+
             <div className="grid grid-cols-1 gap-2">
               <Button
                 variant={caseStyle === "sentence" ? "default" : "outline"}
@@ -404,7 +396,7 @@ export default function CaseEnginePage() {
 
           <div className="space-y-4 border-t pt-4">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Options</Label>
-            
+
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -449,63 +441,47 @@ export default function CaseEnginePage() {
       previewContent={
         <div className="flex flex-col xl:flex-row gap-5 w-full min-h-[36rem] xl:h-[42rem]">
           {/* Input Panel */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Scissors className="w-3.5 h-3.5 text-slate-400" />
-                1. Input Messy Cased Text
-              </span>
-              <div className="flex gap-2">
-                <button
+                Your text
+              </span>} actions={<><div className="flex gap-2">
+                <Button type="button" variant="ghost" size="sm"
                   onClick={loadExample}
                   className="text-xs font-semibold text-primary hover:text-primary/90 hover:underline flex items-center gap-1 cursor-pointer select-none"
                 >
-                  <Sparkles className="w-3.5 h-3.5" /> Sample
-                </button>
+                  <Sparkles className="w-3.5 h-3.5" /> Try example
+                </Button>
                 {inputText && (
-                  <button
+                  <Button type="button" variant="ghost" size="sm"
                     onClick={clearAll}
                     className="text-xs font-semibold text-red-500 hover:text-red-700 hover:underline flex items-center gap-1 cursor-pointer select-none"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Clear
-                  </button>
+                  </Button>
                 )}
-              </div>
-            </div>
-            
-            <textarea aria-label="Your text"
+              </div></>}>
+
+            <Textarea aria-label="Your text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-transparent text-slate-800"
               placeholder="Paste text here to convert casing. Type or load a sample..."
             />
-          </div>
+          </ToolPanel>
 
           {/* Clean Output Panel */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Type className="w-3.5 h-3.5 text-slate-400" />
-                2. Case Converted Output
-              </span>
-              <Button
-                disabled={!outputText}
-                onClick={handleCopy}
-                size="sm"
-                className="h-8 gap-1 text-xs"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                {copied ? "Copied!" : "Copy result"}
-              </Button>
-            </div>
-            
-            <textarea aria-label="Result"
+                Result
+              </span>} actions={<><CopyButton text={outputText} /></>}>
+
+            <Textarea aria-label="Result"
               readOnly
               value={outputText}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/20 text-slate-700 cursor-text"
               placeholder="Converted casing will appear here instantly..."
             />
-          </div>
+          </ToolPanel>
         </div>
       }
     />

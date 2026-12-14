@@ -1,16 +1,19 @@
 "use client"
+import { ToolPanel } from "@tinytask/ui/layouts/tool-panel";
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import React, { useState, useEffect } from "react"
 import { Button } from "@tinytask/ui/buttons/button"
 import { Label } from "@tinytask/ui/forms/label"
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout"
 import { Card, CardContent } from "@tinytask/ui/cards/card"
-import { 
-  Clipboard, 
-  Check, 
-  Trash2, 
-  Sparkles, 
-  Scissors, 
+import {
+  Clipboard,
+  Check,
+  Trash2,
+  Sparkles,
+  Scissors,
   Link2,
   Link2Off,
   Filter,
@@ -29,20 +32,20 @@ export default function LinkUnlinkerPage() {
   const [inputText, setInputText] = useState(`Read the latest news on our blog (https://example.com/news?utm_source=feed&utm_medium=email).\nYou can also follow us on Twitter: https://twitter.com/mytask?ref_src=twsrc%5Egoogle\nFor support, go to our Help Center (https://support.example.com/tickets) or search on Google.com.`)
   const [pastedHtml, setPastedHtml] = useState(MOCK_LINKY_TEXT)
   const [outputText, setOutputText] = useState("")
-  
+
   const [unlinkMode, setUnlinkMode] = useState<UnlinkMode>("keep-text")
   const [stripUtm, setStripUtm] = useState(true)
   const [cleanPlainUrls, setCleanPlainUrls] = useState(true)
-  
+
   const [copied, setCopied] = useState(false)
   const [toastMessage, setToastMessage] = useState("")
-  
+
   const [stats, setStats] = useState({
     htmlLinksStripped: 0,
     plainUrlsStripped: 0,
     uniqueUrlsFound: 0
   })
-  
+
   const [uniqueUrls, setUniqueUrls] = useState<string[]>([])
 
   // Utility to clean tracking parameters
@@ -137,12 +140,12 @@ export default function LinkUnlinkerPage() {
       const parser = new DOMParser()
       const doc = parser.parseFromString(pastedHtml, "text/html")
       const anchors = Array.from(doc.getElementsByTagName("a"))
-      
+
       anchors.forEach(a => {
         const href = a.getAttribute("href") || ""
         const text = a.textContent || ""
         const cleanHref = stripUtm ? cleanTrackingParams(href) : href
-        
+
         if (href) {
           discoveredUrls.add(cleanHref)
           htmlLinksCount++
@@ -156,7 +159,7 @@ export default function LinkUnlinkerPage() {
           a.replaceWith(doc.createTextNode(`${text} (${cleanHref})`))
         }
       })
-      
+
       cleanedHtmlText = doc.body.innerText || doc.body.textContent || ""
     }
 
@@ -215,17 +218,7 @@ For support, go to our Help Center (https://support.example.com/tickets) or sear
     setStats({ htmlLinksStripped: 0, plainUrlsStripped: 0, uniqueUrlsFound: 0 })
   }
 
-  const handleCopy = async () => {
-    if (!outputText) return
-    try { await navigator.clipboard.writeText(outputText) }
-    catch { setToastMessage("Could not copy. Select and copy the result manually."); return }
-    setCopied(true)
-    setToastMessage("Copied output text!")
-    setTimeout(() => {
-      setCopied(false)
-      setToastMessage("")
-    }, 2000)
-  }
+
 
   const copySingleUrl = async (url: string) => {
     try { await navigator.clipboard.writeText(url) }
@@ -243,7 +236,7 @@ For support, go to our Help Center (https://support.example.com/tickets) or sear
           {/* Unlinking Modes */}
           <div className="space-y-2">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Unlinking Mode</Label>
-            
+
             <div className="grid grid-cols-1 gap-2">
               <Button
                 variant={unlinkMode === "keep-text" ? "default" : "outline"}
@@ -292,7 +285,7 @@ For support, go to our Help Center (https://support.example.com/tickets) or sear
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <Filter className="w-3.5 h-3.5 text-slate-400" /> Options
             </Label>
-            
+
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -357,70 +350,54 @@ For support, go to our Help Center (https://support.example.com/tickets) or sear
       previewContent={
         <div className="flex flex-col xl:flex-row gap-5 w-full min-h-[36rem] xl:h-[42rem]">
           {/* Input Panel */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Scissors className="w-3.5 h-3.5 text-slate-400" />
                 1. Paste Content with Hyperlinks
-              </span>
-              <div className="flex gap-2">
-                <button
+              </span>} actions={<><div className="flex gap-2">
+                <Button type="button" variant="ghost" size="sm"
                   onClick={loadExample}
                   className="text-xs font-semibold text-primary hover:text-primary/90 hover:underline flex items-center gap-1 cursor-pointer select-none"
                 >
-                  <Sparkles className="w-3.5 h-3.5" /> Sample
-                </button>
+                  <Sparkles className="w-3.5 h-3.5" /> Try example
+                </Button>
                 {inputText && (
-                  <button
+                  <Button type="button" variant="ghost" size="sm"
                     onClick={clearAll}
                     className="text-xs font-semibold text-red-500 hover:text-red-700 hover:underline flex items-center gap-1 cursor-pointer select-none"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Clear
-                  </button>
+                  </Button>
                 )}
-              </div>
-            </div>
-            
-            <textarea aria-label="Your text"
+              </div></>}>
+
+            <Textarea aria-label="Your text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onPaste={handlePaste}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-transparent text-slate-800"
               placeholder="Paste text with active hyperlinks or plain links..."
             />
-          </div>
+          </ToolPanel>
 
           {/* Output Panel */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Link2Off className="w-3.5 h-3.5 text-slate-400" />
                 2. Sanitized Clean Output
-              </span>
-              <Button
-                disabled={!outputText}
-                onClick={handleCopy}
-                size="sm"
-                className="h-8 gap-1 text-xs"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                {copied ? "Copied!" : "Copy result"}
-              </Button>
-            </div>
+              </span>} actions={<><CopyButton text={outputText} /></>}>
             {(stats.htmlLinksStripped > 0 || stats.plainUrlsStripped > 0) && (
               <div className="px-4 py-2 bg-card border-b border-border/50/50 text-[10px] font-semibold text-primary flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-primary" />
                 Removed {stats.htmlLinksStripped} active links and cleaned {stats.plainUrlsStripped} tracking URLs!
               </div>
             )}
-            
-            <textarea aria-label="Result"
+
+            <Textarea aria-label="Result"
               readOnly
               value={outputText}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/20 text-slate-700 cursor-text"
               placeholder="Clean plain text without active links will display here..."
             />
-          </div>
+          </ToolPanel>
 
           {/* Custom Notification Toast */}
           {toastMessage && (

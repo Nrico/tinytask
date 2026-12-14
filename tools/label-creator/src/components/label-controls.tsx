@@ -1,4 +1,5 @@
 "use client"
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import React from 'react';
 import { Button } from '@tinytask/ui/buttons/button';
@@ -65,7 +66,7 @@ export function LabelControls({
                 </div>
 
                 <div className="space-y-2">
-                    <Label>Template</Label>
+                    <Label htmlFor="label-template">Template</Label>
                     <Select
                         value={config.templateId}
                         onValueChange={(value) => {
@@ -80,7 +81,7 @@ export function LabelControls({
                             }
                         }}
                     >
-                        <SelectTrigger>
+                        <SelectTrigger id="label-template">
                             <SelectValue placeholder="Select a template" />
                         </SelectTrigger>
                         <SelectContent>
@@ -98,7 +99,7 @@ export function LabelControls({
                 <div className="space-y-4 border-t pt-4">
                     <h3 className="font-semibold">Data Source</h3>
                     <div className="space-y-2">
-                        <Label>Upload Excel/CSV</Label>
+                        <Label htmlFor="label-merge-file">Upload Excel/CSV</Label>
                         <Input
                             type="file"
                             accept=".xlsx,.csv"
@@ -106,7 +107,7 @@ export function LabelControls({
                                 if (e.target.files?.[0]) {
                                     onFileUpload(e.target.files[0]);
                                 }
-                            }}
+                            }} id="label-merge-file"
                         />
                     </div>
 
@@ -155,11 +156,11 @@ export function LabelControls({
                     </div>
 
                     <div className="space-y-2">
-                        <Label>Content</Label>
-                        <textarea
+                        <Label htmlFor="label-content">Content</Label>
+                        <Textarea
                             className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                             value={selectedElement.content}
-                            onChange={(e) => onUpdateElement(selectedElement.id, { content: e.target.value })}
+                            onChange={(e) => onUpdateElement(selectedElement.id, { content: e.target.value })} id="label-content"
                         />
                         <p className="text-xs text-muted-foreground">
                             {mode === 'merge' ? 'Use {ColumnName} for merge fields.' : ''}
@@ -169,12 +170,12 @@ export function LabelControls({
                     {selectedElement.type === 'text' && (
                         <>
                             <div className="space-y-2">
-                                <Label>Font</Label>
+                                <Label htmlFor="label-font">Font</Label>
                                 <Select
                                     value={selectedElement.fontFamily || fontOptions[0].value}
                                     onValueChange={(value) => onUpdateElement(selectedElement.id, { fontFamily: value })}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger id="label-font">
                                         <SelectValue placeholder="Select a font" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -187,11 +188,11 @@ export function LabelControls({
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label>Font Size (px)</Label>
+                                <Label htmlFor="label-font-size">Font Size (px)</Label>
                                 <Input
                                     type="number"
                                     value={selectedElement.fontSize}
-                                    onChange={(e) => onUpdateElement(selectedElement.id, { fontSize: Number(e.target.value) })}
+                                    onChange={(e) => onUpdateElement(selectedElement.id, { fontSize: Number(e.target.value) })} id="label-font-size"
                                 />
                             </div>
                         </>
@@ -199,11 +200,11 @@ export function LabelControls({
 
                     {selectedElement.type === 'qr' && (
                         <div className="space-y-2">
-                            <Label>Size (px)</Label>
+                            <Label htmlFor="label-code-size">Size (px)</Label>
                             <Input
                                 type="number"
                                 value={selectedElement.width}
-                                onChange={(e) => onUpdateElement(selectedElement.id, { width: Number(e.target.value) })}
+                                onChange={(e) => onUpdateElement(selectedElement.id, { width: Number(e.target.value) })} id="label-code-size"
                             />
                         </div>
                     )}

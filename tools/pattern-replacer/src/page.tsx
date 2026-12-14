@@ -1,16 +1,20 @@
 "use client"
+import { ToolPanel } from "@tinytask/ui/layouts/tool-panel";
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
+import { Input } from "@tinytask/ui/forms/input";
 
 import React, { useState, useEffect } from "react"
 import { Button } from "@tinytask/ui/buttons/button"
 import { Label } from "@tinytask/ui/forms/label"
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout"
 import { Card, CardContent } from "@tinytask/ui/cards/card"
-import { 
-  Clipboard, 
-  Check, 
-  Trash2, 
-  Sparkles, 
-  Scissors, 
+import {
+  Clipboard,
+  Check,
+  Trash2,
+  Sparkles,
+  Scissors,
   RefreshCw,
   Search,
   Eye,
@@ -33,23 +37,23 @@ TinyTask Support Team`
 export default function PatternReplacerPage() {
   const [inputText, setInputText] = useState(MOCK_REPLACE_TEXT.trim())
   const [outputText, setOutputText] = useState("")
-  
+
   const [findText, setFindText] = useState("Product_A")
   const [replaceText, setReplaceText] = useState("SuperTask Pro")
-  
+
   const [matchCase, setMatchCase] = useState(true)
   const [wholeWords, setWholeWords] = useState(false)
   const [isRegex, setIsRegex] = useState(false)
-  
+
   const [replaceTabs, setReplaceTabs] = useState(false)
   const [replaceNewlines, setReplaceNewlines] = useState(false)
   const [collapseSpaces, setCollapseSpaces] = useState(false)
-  
+
   const [regexError, setRegexError] = useState("")
   const [matchCount, setMatchCount] = useState(0)
-  
+
   const [activeTab, setActiveTab] = useState<"raw" | "preview">("raw")
-  const [copied, setCopied] = useState(false)
+
 
   // Core find and replace processing engine
   useEffect(() => {
@@ -89,7 +93,7 @@ export default function PatternReplacerPage() {
         if (!matchCase) flags += "i"
 
         const regex = new RegExp(pattern, flags)
-        
+
         // Count matches
         const matches = workingText.match(regex)
         setMatchCount(matches ? matches.length : 0)
@@ -125,7 +129,7 @@ export default function PatternReplacerPage() {
       if (!matchCase) flags += "i"
 
       const regex = new RegExp(pattern, flags)
-      
+
       // Escape HTML tags to prevent broken preview rendering
       let escaped = text
         .replace(/&/g, "&amp;")
@@ -158,17 +162,7 @@ export default function PatternReplacerPage() {
     setRegexError("")
   }
 
-  const handleCopy = async () => {
-    if (!outputText) return
-    try {
-      await navigator.clipboard.writeText(outputText)
-    } catch {
-      window.alert("Could not copy. Select the result and copy it manually.")
-      return
-    }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+
 
   return (
     <ToolLayout
@@ -181,11 +175,11 @@ export default function PatternReplacerPage() {
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <Search className="w-3.5 h-3.5 text-slate-400" /> Find & Replace
             </Label>
-            
+
             <div className="space-y-2">
               <div>
                 <Label htmlFor="find" className="text-[10px] text-slate-500 font-semibold">Find</Label>
-                <input
+                <Input
                   type="text"
                   id="find"
                   value={findText}
@@ -197,7 +191,7 @@ export default function PatternReplacerPage() {
 
               <div>
                 <Label htmlFor="replace" className="text-[10px] text-slate-500 font-semibold">Replace With</Label>
-                <input
+                <Input
                   type="text"
                   id="replace"
                   value={replaceText}
@@ -214,7 +208,7 @@ export default function PatternReplacerPage() {
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <Settings className="w-3.5 h-3.5 text-slate-400" /> Search Options
             </Label>
-            
+
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -259,7 +253,7 @@ export default function PatternReplacerPage() {
           {/* Plain-English Presets */}
           <div className="space-y-4 border-t pt-4">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Plain-English Shortcuts</Label>
-            
+
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -324,42 +318,36 @@ export default function PatternReplacerPage() {
       previewContent={
         <div className="flex flex-col xl:flex-row gap-5 w-full min-h-[36rem] xl:h-[42rem]">
           {/* Input Panel */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Scissors className="w-3.5 h-3.5 text-slate-400" />
-                1. Input Messy Document Text
-              </span>
-              <div className="flex gap-2">
-                <button
+                Your text
+              </span>} actions={<><div className="flex gap-2">
+                <Button type="button" variant="ghost" size="sm"
                   onClick={loadExample}
                   className="text-xs font-semibold text-primary hover:text-primary/90 hover:underline flex items-center gap-1 cursor-pointer select-none"
                 >
-                  <Sparkles className="w-3.5 h-3.5" /> Sample
-                </button>
+                  <Sparkles className="w-3.5 h-3.5" /> Try example
+                </Button>
                 {inputText && (
-                  <button
+                  <Button type="button" variant="ghost" size="sm"
                     onClick={clearAll}
                     className="text-xs font-semibold text-red-500 hover:text-red-700 hover:underline flex items-center gap-1 cursor-pointer select-none"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Clear
-                  </button>
+                  </Button>
                 )}
-              </div>
-            </div>
-            
-            <textarea aria-label="Your text"
+              </div></>}>
+
+            <Textarea aria-label="Your text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-transparent text-slate-800"
               placeholder="Paste raw text block or code content here..."
             />
-          </div>
+          </ToolPanel>
 
           {/* Output Panel with Tab Control */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <div className="flex gap-1.5 bg-slate-200/60 p-0.5 rounded-lg border">
+          <ToolPanel title={<div className="flex gap-1.5 bg-slate-200/60 p-0.5 rounded-lg border">
                 <button
                   onClick={() => setActiveTab("raw")}
                   className={`px-3 py-1 text-xs font-semibold rounded-md flex items-center gap-1 cursor-pointer transition-colors ${
@@ -372,29 +360,18 @@ export default function PatternReplacerPage() {
                   onClick={() => setActiveTab("preview")}
                   disabled={!inputText || !findText}
                   className={`px-3 py-1 text-xs font-semibold rounded-md flex items-center gap-1 cursor-pointer transition-colors ${
-                    activeTab === "preview" 
-                      ? "bg-white text-slate-800 shadow-2xs" 
+                    activeTab === "preview"
+                      ? "bg-white text-slate-800 shadow-2xs"
                       : "text-slate-500 hover:text-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
                   }`}
                 >
-                  <Eye className="w-3.5 h-3.5" /> Match Show changes
+                  <Eye className="w-3.5 h-3.5" /> Show matches
                 </button>
-              </div>
+              </div>} actions={<><CopyButton text={outputText} /></>}>
 
-              <Button
-                disabled={!outputText}
-                onClick={handleCopy}
-                size="sm"
-                className="h-8 gap-1 text-xs"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                {copied ? "Copied!" : "Copy result"}
-              </Button>
-            </div>
-            
             <div className="flex-1 overflow-hidden relative">
               {activeTab === "raw" ? (
-                <textarea aria-label="Result"
+                <Textarea aria-label="Result"
                   readOnly
                   value={outputText}
                   className="w-full h-full p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/20 text-slate-700 cursor-text"
@@ -402,14 +379,14 @@ export default function PatternReplacerPage() {
                 />
               ) : (
                 <div className="w-full h-full overflow-auto p-6 bg-card/100">
-                  <pre 
+                  <pre
                     className="font-mono text-sm text-slate-700 whitespace-pre-wrap break-all leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: highlightMatches(inputText) }}
                   />
                 </div>
               )}
             </div>
-          </div>
+          </ToolPanel>
         </div>
       }
     />

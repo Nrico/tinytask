@@ -1,4 +1,5 @@
 "use client"
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import React from 'react';
 import { Button } from '@tinytask/ui/buttons/button';
@@ -7,21 +8,21 @@ import { Label } from '@tinytask/ui/forms/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@tinytask/ui/forms/select";
 import { ColorPicker } from '@tinytask/ui/forms/color-picker';
 import { signTemplates, SignType } from '../lib/sign-templates';
-import { 
-    Printer, 
-    TriangleAlert, 
-    CircleAlert, 
-    Info, 
-    ShieldCheck, 
-    Ban, 
-    CircleParking, 
-    Lock, 
-    Clock, 
-    CalendarX, 
-    Sparkles, 
-    Megaphone, 
-    MapPin, 
-    ArrowRight, 
+import {
+    Printer,
+    TriangleAlert,
+    CircleAlert,
+    Info,
+    ShieldCheck,
+    Ban,
+    CircleParking,
+    Lock,
+    Clock,
+    CalendarX,
+    Sparkles,
+    Megaphone,
+    MapPin,
+    ArrowRight,
     ArrowLeft,
     SquarePlay
 } from 'lucide-react';
@@ -47,7 +48,7 @@ interface SignControlsProps {
     onHeaderTextColorChange: (color: string) => void;
     borderColor: string;
     onBorderColorChange: (color: string) => void;
-    
+
     onPrint: () => void;
 }
 
@@ -102,12 +103,12 @@ export function SignControls({
 
                 {/* Sign Template Selector */}
                 <div className="space-y-2">
-                    <Label>Sign Layout Preset</Label>
+                    <Label htmlFor="sign-layout">Sign Layout Preset</Label>
                     <Select
                         value={templateId}
                         onValueChange={(value) => onTemplateChange(value as SignType)}
                     >
-                        <SelectTrigger>
+                        <SelectTrigger id="sign-layout">
                             <SelectValue placeholder="Select type" />
                         </SelectTrigger>
                         <SelectContent>
@@ -147,11 +148,11 @@ export function SignControls({
 
                 {/* Editable Header Text */}
                 <div className="space-y-2">
-                    <Label>Header Banner Text</Label>
+                    <Label htmlFor="sign-heading">Header Banner Text</Label>
                     <Input
                         value={headerText}
                         onChange={(e) => onHeaderTextChange(e.target.value)}
-                        placeholder="e.g. NOTICE"
+                        placeholder="e.g. NOTICE" id="sign-heading"
                     />
                 </div>
 
@@ -193,22 +194,22 @@ export function SignControls({
 
                 {/* Headline Input */}
                 <div className="space-y-2">
-                    <Label>Main Headline</Label>
+                    <Label htmlFor="sign-headline">Main Headline</Label>
                     <Input
                         value={headline}
                         onChange={(e) => onHeadlineChange(e.target.value)}
-                        placeholder="e.g. VISITOR REGISTRATION"
+                        placeholder="e.g. VISITOR REGISTRATION" id="sign-headline"
                     />
                 </div>
 
                 {/* Description Body Text */}
                 <div className="space-y-2">
-                    <Label>Sub-text Message</Label>
-                    <textarea
+                    <Label htmlFor="sign-message">Sub-text Message</Label>
+                    <Textarea
                         className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                         value={bodyText}
                         onChange={(e) => onBodyTextChange(e.target.value)}
-                        placeholder="e.g. Please register at the office before entering."
+                        placeholder="e.g. Please register at the office before entering." id="sign-message"
                     />
                 </div>
             </div>

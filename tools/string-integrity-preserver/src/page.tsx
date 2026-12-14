@@ -1,18 +1,22 @@
 "use client"
+import { ToolPanel } from "@tinytask/ui/layouts/tool-panel";
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
+import { NativeSelect } from "@tinytask/ui/forms/native-select";
 
 import React, { useState, useEffect } from "react"
 import { Button } from "@tinytask/ui/buttons/button"
 import { Label } from "@tinytask/ui/forms/label"
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout"
 import { Card, CardContent } from "@tinytask/ui/cards/card"
-import { 
-  Clipboard, 
-  Check, 
-  Trash2, 
-  Sparkles, 
-  Scissors, 
-  FileSpreadsheet, 
-  Table, 
+import {
+  Clipboard,
+  Check,
+  Trash2,
+  Sparkles,
+  Scissors,
+  FileSpreadsheet,
+  Table,
   Code,
   AlertTriangle,
   HelpCircle
@@ -32,19 +36,18 @@ const MOCK_MESSY_TABLE = `ID\tZIP Code\tProduct Code\tOrder Date\tScientific ID
 export default function StringIntegrityPreserverPage() {
   const [inputText, setInputText] = useState(MOCK_MESSY_TABLE)
   const [outputText, setOutputText] = useState("")
-  
+
   const [inputDelimiter, setInputDelimiter] = useState<DelimiterType>("auto")
   const [outputDelimiter, setOutputDelimiter] = useState<"tab" | "comma" | "semicolon">("tab")
-  
+
   const [hasHeader, setHasHeader] = useState(true)
   const [method, setMethod] = useState<ProtectionMethod>("formula")
   const [scope, setScope] = useState<ScopeMode>("smart")
   const [matchLogic, setMatchLogic] = useState<MatchLogic>("prone-cells")
-  
+
   const [selectedColumns, setSelectedColumns] = useState<Record<number, boolean>>({})
   const [activeTab, setActiveTab] = useState<"raw" | "preview">("raw")
-  
-  const [copied, setCopied] = useState(false)
+
   const [stats, setStats] = useState({
     rows: 0,
     cols: 0,
@@ -85,19 +88,19 @@ export default function StringIntegrityPreserverPage() {
       if (type === "semicolon") return ";"
       return ","
     }
-    
+
     // Auto detection
     const lines = text.slice(0, 5000).split(/\r?\n/)
     let tabs = 0
     let commas = 0
     let semicolons = 0
-    
+
     for (const line of lines) {
       tabs += (line.match(/\t/g) || []).length
       commas += (line.match(/,/g) || []).length
       semicolons += (line.match(/;/g) || []).length
     }
-    
+
     if (tabs >= commas && tabs >= semicolons) return "\t"
     if (commas >= tabs && commas >= semicolons) return ","
     return ";"
@@ -119,10 +122,10 @@ export default function StringIntegrityPreserverPage() {
 
     // 1. Split lines into cells
     const rawRows = lines.map(line => line.split(delim))
-    
+
     // 2. Discover max column count
     const colCount = Math.max(...rawRows.map(row => row.length))
-    
+
     // 3. Extract headers if enabled
     let headers: string[] = []
     let dataStartIdx = 0
@@ -157,7 +160,7 @@ export default function StringIntegrityPreserverPage() {
         }
 
         const cleanVal = cell.trim()
-        
+
         // Check if this cell should be protected based on scope & match logic
         let shouldProtect = false
 
@@ -193,13 +196,13 @@ export default function StringIntegrityPreserverPage() {
     })
 
     setParsedGrid(grid)
-    
+
     // 5. Generate raw output text
     const outDelim = outputDelimiter === "tab" ? "\t" : outputDelimiter === "semicolon" ? ";" : ","
     const outputLines = grid.map(row => {
       return row.map(cell => cell.value).join(outDelim)
     })
-    
+
     setOutputText(outputLines.join("\n"))
     setStats({
       rows: grid.length - (hasHeader ? 1 : 0),
@@ -233,17 +236,7 @@ export default function StringIntegrityPreserverPage() {
     setStats({ rows: 0, cols: 0, protectedCells: 0 })
   }
 
-  const handleCopy = async () => {
-    if (!outputText) return
-    try {
-      await navigator.clipboard.writeText(outputText)
-    } catch {
-      window.alert("Could not copy. Select the result and copy it manually.")
-      return
-    }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+
 
   const toggleColumnSelection = (idx: number) => {
     setSelectedColumns(prev => ({
@@ -428,7 +421,7 @@ export default function StringIntegrityPreserverPage() {
           {/* Config Settings */}
           <div className="space-y-4 border-t pt-4">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Settings</Label>
-            
+
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -492,16 +485,13 @@ export default function StringIntegrityPreserverPage() {
       previewContent={
         <div className="flex flex-col xl:flex-row gap-5 w-full min-h-[36rem] xl:h-[42rem]">
           {/* Input Panel */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Scissors className="w-3.5 h-3.5 text-slate-400" />
                 1. Paste Tabular / CSV Data
-              </span>
-              <div className="flex gap-2.5">
+              </span>} actions={<><div className="flex gap-2.5">
                 <div className="flex items-center gap-1 bg-slate-200/50 px-2 py-0.5 rounded text-[10px] text-slate-500 border">
                   <span>Input Delim:</span>
-                  <select
+                  <NativeSelect
                     value={inputDelimiter}
                     onChange={(e) => setInputDelimiter(e.target.value as DelimiterType)}
                     className="bg-transparent border-0 font-semibold text-slate-700 focus:ring-0 p-0 text-[10px]"
@@ -510,38 +500,35 @@ export default function StringIntegrityPreserverPage() {
                     <option value="tab">Tabs</option>
                     <option value="comma">Commas</option>
                     <option value="semicolon">Semicolons</option>
-                  </select>
+                  </NativeSelect>
                 </div>
-                
-                <button
+
+                <Button type="button" variant="ghost" size="sm"
                   onClick={loadExample}
                   className="text-xs font-semibold text-primary hover:text-primary/90 hover:underline flex items-center gap-1 cursor-pointer select-none"
                 >
-                  <Sparkles className="w-3.5 h-3.5" /> Sample
-                </button>
+                  <Sparkles className="w-3.5 h-3.5" /> Try example
+                </Button>
                 {inputText && (
-                  <button
+                  <Button type="button" variant="ghost" size="sm"
                     onClick={clearAll}
                     className="text-xs font-semibold text-red-500 hover:text-red-700 hover:underline flex items-center gap-1 cursor-pointer select-none"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Clear
-                  </button>
+                  </Button>
                 )}
-              </div>
-            </div>
-            
-            <textarea aria-label="Your text"
+              </div></>}>
+
+            <Textarea aria-label="Your text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-transparent text-slate-800"
               placeholder="Paste rows and columns directly from Excel or Google Sheets (or format as commas/semicolons)..."
             />
-          </div>
+          </ToolPanel>
 
           {/* Output Panel with Tab Control */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <div className="flex gap-1.5 bg-slate-200/60 p-0.5 rounded-lg border">
+          <ToolPanel title={<div className="flex gap-1.5 bg-slate-200/60 p-0.5 rounded-lg border">
                 <button
                   onClick={() => setActiveTab("raw")}
                   className={`px-3 py-1 text-xs font-semibold rounded-md flex items-center gap-1 cursor-pointer transition-colors ${
@@ -554,29 +541,18 @@ export default function StringIntegrityPreserverPage() {
                   onClick={() => setActiveTab("preview")}
                   disabled={parsedGrid.length === 0}
                   className={`px-3 py-1 text-xs font-semibold rounded-md flex items-center gap-1 cursor-pointer transition-colors ${
-                    activeTab === "preview" 
-                      ? "bg-white text-slate-800 shadow-2xs" 
+                    activeTab === "preview"
+                      ? "bg-white text-slate-800 shadow-2xs"
                       : "text-slate-500 hover:text-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
                   }`}
                 >
                   <Table className="w-3.5 h-3.5" /> Table Grid
                 </button>
-              </div>
+              </div>} actions={<><CopyButton text={outputText} /></>}>
 
-              <Button
-                disabled={!outputText}
-                onClick={handleCopy}
-                size="sm"
-                className="h-8 gap-1 text-xs"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                {copied ? "Copied!" : "Copy result"}
-              </Button>
-            </div>
-            
             <div className="flex-1 overflow-hidden relative">
               {activeTab === "raw" ? (
-                <textarea aria-label="Result"
+                <Textarea aria-label="Result"
                   readOnly
                   value={outputText}
                   className="w-full h-full p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/20 text-slate-700 cursor-text"
@@ -598,10 +574,10 @@ export default function StringIntegrityPreserverPage() {
                       {parsedGrid.slice(hasHeader ? 1 : 0).map((row, rowIdx) => (
                         <tr key={rowIdx} className="hover:bg-slate-50/60 transition-colors">
                           {row.map((cell, colIdx) => (
-                            <td 
-                              key={colIdx} 
+                            <td
+                              key={colIdx}
                               className={`p-2.5 border-r border-slate-200 font-mono transition-colors ${
-                                cell.isProtected 
+                                cell.isProtected
                                   ? "bg-card/100 text-primary border-border/50/50 relative group"
                                   : "text-slate-600"
                               }`}
@@ -627,7 +603,7 @@ export default function StringIntegrityPreserverPage() {
                 </div>
               )}
             </div>
-          </div>
+          </ToolPanel>
         </div>
       }
     />

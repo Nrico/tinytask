@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout";
 import React, { useState } from "react";
@@ -97,7 +98,7 @@ export default function WordFormatterPage() {
             <label className="mb-3 block font-semibold" htmlFor="document-text">
               Or paste and edit your text
             </label>
-            <textarea
+            <Textarea
               id="document-text"
               className="min-h-80 w-full rounded-lg border bg-background p-4 text-base focus-visible:outline-2 focus-visible:outline-ring"
               value={text}

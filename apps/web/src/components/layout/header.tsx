@@ -666,9 +666,9 @@ export function Header() {
         <div className="flex items-center gap-4">
           <Link
             href="/#categories"
-            className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-primary sm:hidden"
+            className="inline-flex min-h-11 items-center whitespace-nowrap px-1 text-sm font-semibold text-primary sm:hidden"
           >
-            All tools
+            Tools
           </Link>
           {/* Header Fuzzy Search Bar */}
           <div

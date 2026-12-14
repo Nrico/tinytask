@@ -1,17 +1,20 @@
 "use client"
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
+import { Input } from "@tinytask/ui/forms/input";
 
 import React, { useState, useEffect, useRef } from "react"
 import { Button } from "@tinytask/ui/buttons/button"
 import { Label } from "@tinytask/ui/forms/label"
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout"
 import { Card, CardContent } from "@tinytask/ui/cards/card"
-import { 
-  Clipboard, 
-  Check, 
-  Trash2, 
-  Sparkles, 
-  Scissors, 
-  ShieldCheck, 
+import {
+  Clipboard,
+  Check,
+  Trash2,
+  Sparkles,
+  Scissors,
+  ShieldCheck,
   FileCode,
   Files,
   Scale
@@ -49,14 +52,13 @@ const MOCK_PLAIN_TEXT = `This is the clean text that was preserved inside the bl
 export default function DataPayloadSanitizerPage() {
   const [rawHtml, setRawHtml] = useState(MOCK_BLOATED_HTML)
   const [sanitizedText, setSanitizedText] = useState(MOCK_PLAIN_TEXT)
-  
+
   const [autoCopy, setAutoCopy] = useState(true)
   const [collapseNewlines, setCollapseNewlines] = useState(false)
   const [trimWhitespace, setTrimWhitespace] = useState(false)
-  
-  const [copied, setCopied] = useState(false)
+
   const [toastMessage, setToastMessage] = useState("")
-  
+
   const [sizes, setSizes] = useState({
     htmlBytes: 660,
     textBytes: 68,
@@ -75,9 +77,9 @@ export default function DataPayloadSanitizerPage() {
   }
 
   // Intercept paste events
-  const handlePaste = (e: React.ClipboardEvent<any>) => {
+  const handlePaste = async (e: React.ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     e.preventDefault()
-    
+
     const htmlData = e.clipboardData.getData("text/html") || ""
     let textData = e.clipboardData.getData("text/plain") || ""
 
@@ -112,11 +114,10 @@ export default function DataPayloadSanitizerPage() {
     })
 
     if (autoCopy) {
-      navigator.clipboard.writeText(cleaned)
-      setCopied(true)
+      try { await navigator.clipboard.writeText(cleaned) }
+      catch { setToastMessage("Text cleaned. Could not copy automatically; use Copy result or select the result manually."); return }
       setToastMessage("Sanitized text automatically copied to clipboard!")
       setTimeout(() => {
-        setCopied(false)
         setToastMessage("")
       }, 3000)
     } else {
@@ -128,7 +129,7 @@ export default function DataPayloadSanitizerPage() {
   const loadExample = () => {
     setRawHtml(MOCK_BLOATED_HTML)
     setSanitizedText(MOCK_PLAIN_TEXT)
-    
+
     const htmlBytes = getByteSize(MOCK_BLOATED_HTML)
     const textBytes = getByteSize(MOCK_PLAIN_TEXT)
     const savings = htmlBytes - textBytes
@@ -154,16 +155,7 @@ export default function DataPayloadSanitizerPage() {
     setToastMessage("")
   }
 
-  const manualCopy = () => {
-    if (!sanitizedText) return
-    navigator.clipboard.writeText(sanitizedText)
-    setCopied(true)
-    setToastMessage("Copied to clipboard!")
-    setTimeout(() => {
-      setCopied(false)
-      setToastMessage("")
-    }, 2000)
-  }
+
 
   // Formatting byte values
   const formatBytes = (bytes: number): string => {
@@ -183,7 +175,7 @@ export default function DataPayloadSanitizerPage() {
           {/* Cleaning Toggles */}
           <div className="space-y-4">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Sanitation Rules</Label>
-            
+
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -251,7 +243,7 @@ export default function DataPayloadSanitizerPage() {
 
                     {/* Progress Bar */}
                     <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden border">
-                      <div 
+                      <div
                         className="bg-emerald-500 h-full rounded-full transition-all duration-500"
                         style={{ width: `${(sizes.savings / sizes.htmlBytes) * 100}%` }}
                       />
@@ -272,7 +264,7 @@ export default function DataPayloadSanitizerPage() {
         <div className="flex flex-col gap-6 w-full h-[calc(100vh-140px)] min-h-[400px]">
           {/* Paste Dropzone Box */}
           <div className="bg-white rounded-xl border border-dashed border-slate-300 p-6 flex flex-col items-center justify-center text-center relative group hover:border-primary transition-colors shadow-2xs">
-            <input
+            <Input
               type="text"
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               onPaste={handlePaste}
@@ -291,7 +283,7 @@ export default function DataPayloadSanitizerPage() {
                   onClick={loadExample}
                   className="pointer-events-auto text-xs font-bold text-primary hover:text-primary/90 hover:underline flex items-center gap-1 cursor-pointer select-none"
                 >
-                  <Sparkles className="w-3.5 h-3.5" /> Sample Office Bloat
+                  <Sparkles className="w-3.5 h-3.5" /> Try example
                 </button>
                 {(rawHtml || sanitizedText) && (
                   <button
@@ -309,23 +301,15 @@ export default function DataPayloadSanitizerPage() {
           <div className="flex-1 flex flex-col md:flex-row gap-6 overflow-hidden">
             {/* Sanitized Text Panel */}
             <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-              <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
+              <div className="tool-panel-toolbar p-4 border-b bg-card flex flex-wrap gap-3 items-center justify-between shrink-0">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                  Preserved Plain Text
+                  Result
                 </span>
-                <Button
-                  disabled={!sanitizedText}
-                  onClick={manualCopy}
-                  size="sm"
-                  className="h-8 gap-1 text-xs"
-                >
-                  {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                  {copied ? "Copied!" : "Copy result"}
-                </Button>
+                <CopyButton text={sanitizedText} />
               </div>
-              
-              <textarea aria-label="Result"
+
+              <Textarea aria-label="Result"
                 readOnly
                 value={sanitizedText}
                 className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/10 text-slate-700 cursor-text"
@@ -335,14 +319,14 @@ export default function DataPayloadSanitizerPage() {
 
             {/* Bloated XML/HTML Panel */}
             <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-              <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
+              <div className="tool-panel-toolbar p-4 border-b bg-card flex flex-wrap gap-3 items-center justify-between shrink-0">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <FileCode className="w-3.5 h-3.5 text-primary/70" />
-                  Stripped HTML/CSS Structure ({formatBytes(sizes.htmlBytes)})
+                  Removed formatting code ({formatBytes(sizes.htmlBytes)})
                 </span>
               </div>
-              
-              <textarea
+
+              <Textarea aria-label="Removed formatting code"
                 readOnly
                 value={rawHtml || "No bloated HTML detected in clipboard (plain text only)."}
                 className="flex-1 p-6 resize-none font-mono text-xs border-0 focus:outline-none focus:ring-0 bg-slate-900 text-slate-400 select-all cursor-text leading-relaxed"
