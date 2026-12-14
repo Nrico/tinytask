@@ -1,105 +1,136 @@
-"use client"
+"use client";
 
-import React from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Check, X, Loader2 } from "lucide-react"
-import { useAuth } from "@/lib/auth-context"
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useAuth } from "@/lib/auth-context";
+import { Button } from "@tinytask/ui/buttons/button";
+import { Check, Loader2 } from "lucide-react";
 
 export default function PricingPage() {
-    const router = useRouter();
-    const { user, upgradeToPro, isLoading } = useAuth();
-    const isPro = user?.plan === 'pro';
-
-    const handleProAction = () => {
-        if (isPro) {
-            router.push('/dashboard');
-        } else {
-            upgradeToPro();
-        }
-    };
-
-    return (
-        <div className="container mx-auto px-4 py-16 max-w-5xl sm:px-6 lg:px-8">
-            <div className="text-center mb-16 space-y-4">
-                <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">Simple, Transparent Pricing</h1>
-                <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                    Start for free, upgrade for power. No hidden fees, cancel anytime.
-                </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                {/* Free Tier */}
-                <Card className="flex flex-col border-2">
-                    <CardHeader>
-                        <CardTitle className="text-2xl">Free</CardTitle>
-                        <CardDescription>Essential tools for everyday tasks.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-1">
-                        <div className="text-4xl font-bold mb-6">$0<span className="text-lg font-normal text-muted-foreground">/mo</span></div>
-                        <ul className="space-y-3 text-sm">
-                            <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Access to all 25 tools</li>
-                            <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Unlimited exports</li>
-                            <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> No ads</li>
-                            <li className="flex items-center gap-2 text-muted-foreground"><X className="w-4 h-4" /> Save projects</li>
-                            <li className="flex items-center gap-2 text-muted-foreground"><X className="w-4 h-4" /> Share designs</li>
-                            <li className="flex items-center gap-2 text-muted-foreground"><X className="w-4 h-4" /> Cloud storage</li>
-                        </ul>
-                    </CardContent>
-                    <CardFooter>
-                        <Link href="/login" className="w-full">
-                            <Button variant="outline" className="w-full" size="lg">Get Started</Button>
-                        </Link>
-                    </CardFooter>
-                </Card>
-
-                {/* Pro Tier */}
-                <Card className="flex flex-col border-2 border-primary shadow-lg relative overflow-hidden">
-                    <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-bl-lg">POPULAR</div>
-                    <CardHeader>
-                        <CardTitle className="text-2xl">Pro</CardTitle>
-                        <CardDescription>For power users who need to organize work.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-1">
-                        <div className="text-4xl font-bold mb-6">$9<span className="text-lg font-normal text-muted-foreground">/mo</span></div>
-                        <ul className="space-y-3 text-sm">
-                            <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> <strong>Everything in Free</strong></li>
-                            <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Save unlimited projects</li>
-                            <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Share designs via link</li>
-                            <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Cloud storage & sync</li>
-                            <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Priority support</li>
-                            <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500" /> Early access to new tools</li>
-                        </ul>
-                    </CardContent>
-                    <CardFooter>
-                        <Button 
-                            className="w-full" 
-                            size="lg" 
-                            onClick={handleProAction}
-                            disabled={isLoading}
-                        >
-                            {isLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                            {isPro ? 'Manage Subscription' : 'Upgrade to Pro'}
-                        </Button>
-                    </CardFooter>
-                </Card>
-            </div>
-
-            <div className="mt-16 text-center">
-                <h3 className="text-lg font-semibold mb-4">Frequently Asked Questions</h3>
-                <div className="grid md:grid-cols-2 gap-8 text-left max-w-4xl mx-auto">
-                    <div>
-                        <h4 className="font-medium mb-2">Can I cancel anytime?</h4>
-                        <p className="text-sm text-muted-foreground">Yes, you can cancel your subscription at any time. You will retain access until the end of your billing period.</p>
-                    </div>
-                    <div>
-                        <h4 className="font-medium mb-2">Do you offer refunds?</h4>
-                        <p className="text-sm text-muted-foreground">We offer a 14-day money-back guarantee if you are not satisfied with the Pro features.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    )
+  const { user, upgradeToPro, billingError, isBillingLoading, isLoading } =
+    useAuth();
+  const [available, setAvailable] = useState(false);
+  useEffect(() => {
+    void fetch("/api/billing-status")
+      .then((r) => r.json())
+      .then((data) => setAvailable(data.available === true))
+      .catch(() => {});
+  }, []);
+  return (
+    <main className="container mx-auto max-w-5xl px-4 py-12 sm:px-6">
+      <div className="mx-auto mb-9 max-w-2xl text-center">
+        <h1 className="text-4xl font-bold">
+          Free tools. Your brand, remembered.
+        </h1>
+        <p className="mt-4 text-lg text-muted-foreground">
+          Use a tool right away. Create a free account to keep your settings and
+          brands. Upgrade when you need sharper brand assets.
+        </p>
+      </div>
+      {billingError && (
+        <p
+          role="alert"
+          className="mb-5 rounded-lg border border-destructive/40 p-4 text-sm text-destructive"
+        >
+          {billingError}
+        </p>
+      )}
+      <div className="grid gap-6 md:grid-cols-2">
+        {[
+          {
+            name: "Free account",
+            price: "$0",
+            intro: "Keep your everyday setup ready.",
+            features: [
+              "Standard tools and exports",
+              "Saved colors, fonts, and business details",
+              "Up to 10 saved brands across devices",
+              "Compact logo copies up to 192 px",
+              "Save supported tool preferences",
+              "No credit card required",
+            ],
+          },
+          {
+            name: "Pro",
+            price: "$9",
+            intro: "Sharper logos for your brand designs.",
+            features: [
+              "Everything in a free account",
+              "Higher-quality logo copies up to 1,600 px",
+              "Transparent image backgrounds preserved",
+              "Your saved colors and brands stay with you",
+              "Manage billing and cancel renewals in your account",
+            ],
+          },
+        ].map((plan, index) => (
+          <section
+            key={plan.name}
+            className={`flex min-w-0 flex-col rounded-2xl border bg-card p-6 sm:p-8 ${index ? "border-primary" : ""}`}
+          >
+            <h2 className="text-2xl font-semibold">{plan.name}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{plan.intro}</p>
+            <p className="my-6 text-4xl font-bold">
+              {plan.price}
+              <span className="text-base font-normal text-muted-foreground">
+                {index ? " USD/month" : " forever"}
+              </span>
+            </p>
+            <ul className="mb-7 flex-1 space-y-3">
+              {plan.features.map((feature) => (
+                <li key={feature} className="flex gap-3 text-sm">
+                  <Check
+                    aria-hidden="true"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            {!index ? (
+              <Button asChild variant="outline">
+                <Link href={user ? "/dashboard/brand-kit" : "/login"}>
+                  {user ? "Open my brands" : "Create a free account"}
+                </Link>
+              </Button>
+            ) : user?.plan === "pro" ? (
+              <Button asChild>
+                <Link href="/dashboard">Manage Pro</Link>
+              </Button>
+            ) : (
+              <Button
+                disabled={!available || isLoading || isBillingLoading}
+                onClick={() => void upgradeToPro()}
+              >
+                {isBillingLoading && (
+                  <Loader2
+                    aria-hidden="true"
+                    className="mr-2 h-4 w-4 animate-spin"
+                  />
+                )}
+                {available
+                  ? "Continue to Pro checkout"
+                  : "Pro purchasing opens soon"}
+              </Button>
+            )}
+          </section>
+        ))}
+      </div>
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Images are resized and optimized to fit. Upgrading does not restore
+        detail already removed from a compact logo: upload the original again
+        for Pro quality.
+      </p>
+      <section className="mt-10 rounded-xl border bg-card p-6">
+        <h2 className="text-xl font-semibold">Just need a quick tool?</h2>
+        <p className="my-3 text-muted-foreground">
+          Standard tools work without an account. Files and text are processed
+          in your browser. Only the brand information and preferences you choose
+          to save are synced to your account.
+        </p>
+        <Button asChild variant="outline">
+          <Link href="/">Find a tool</Link>
+        </Button>
+      </section>
+    </main>
+  );
 }

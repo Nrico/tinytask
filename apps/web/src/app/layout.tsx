@@ -10,11 +10,13 @@ import { BrandKitSync } from "@/components/layout/brand-kit-sync";
 
 export const metadata: Metadata = {
   title: "TinyTask — Simple tools for everyday tasks",
-  description: "Clean text, fix spreadsheets, make documents, and create useful images with simple browser tools.",
+  description:
+    "Clean text, fix spreadsheets, make documents, and create useful images with simple browser tools.",
   metadataBase: new URL("https://tinytask.tech"),
   openGraph: {
     title: "TinyTask — Simple tools for everyday tasks",
-    description: "Clean text, fix spreadsheets, make documents, and create useful images with simple browser tools.",
+    description:
+      "Clean text, fix spreadsheets, make documents, and create useful images with simple browser tools.",
     url: "https://tinytask.tech",
     siteName: "TinyTask",
     locale: "en_US",
@@ -31,7 +33,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "TinyTask — Simple tools for everyday tasks",
-    description: "Clean text, fix spreadsheets, make documents, and create useful images with simple browser tools.",
+    description:
+      "Clean text, fix spreadsheets, make documents, and create useful images with simple browser tools.",
     images: ["/og-image.jpeg"],
   },
 };
@@ -43,14 +46,22 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn(
-        "min-h-screen bg-background font-sans antialiased",
-        outfit.variable,
-        inter.variable,
-        playfair.variable,
-        oswald.variable
-      )}>
-        <AuthProvider>
+      <body
+        className={cn(
+          "min-h-screen bg-background font-sans antialiased",
+          outfit.variable,
+          inter.variable,
+          playfair.variable,
+          oswald.variable,
+        )}
+      >
+        <AuthProvider
+          serverReady={Boolean(
+            process.env.FIREBASE_CLIENT_EMAIL &&
+            process.env.FIREBASE_PRIVATE_KEY &&
+            process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+          )}
+        >
           <BrandKitProvider>
             <BrandKitSync />
             <div className="relative flex min-h-screen flex-col">

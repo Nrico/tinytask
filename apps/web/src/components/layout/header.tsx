@@ -314,7 +314,7 @@ export const ALL_TOOLS: ToolItem[] = TOOL_DEFINITIONS.map((tool) => ({
 }));
 
 export function Header() {
-  const { user, logout } = useAuth();
+  const { user, logout, isLoading } = useAuth();
   const { activeBrandKit, isBrandedSession, clearBrandKit } = useBrandKit();
   const router = useRouter();
 
@@ -389,7 +389,7 @@ export function Header() {
   const textTools = ALL_TOOLS.filter((t) => t.category === "text");
   const digitalTools = ALL_TOOLS.filter((t) => t.category === "digital");
 
-  if (isBrandedSession && activeBrandKit) {
+  if (isBrandedSession && activeBrandKit && !user && !isLoading) {
     const primaryColor = activeBrandKit.colors?.primary || "#4f46e5";
     return (
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 print:hidden">
@@ -756,39 +756,35 @@ export function Header() {
               )}
           </div>
 
-          <nav className="flex items-center gap-1">
+          <nav className="flex items-center gap-1" aria-label="Your account">
             {user ? (
               <>
-                <Link href="/dashboard">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="gap-1.5 text-xs text-foreground/80 hover:text-foreground hover:bg-muted/60"
-                  >
-                    <User className="h-3.5 w-3.5" />
-                    Dashboard
-                  </Button>
-                </Link>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="gap-1.5 text-foreground/80"
+                  aria-label="Your account"
+                >
+                  <Link href="/dashboard">
+                    <User aria-hidden="true" className="h-4 w-4" />
+                    <span className="hidden sm:inline">Account</span>
+                  </Link>
+                </Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={logout}
-                  className="h-8 w-8 p-0 hover:bg-muted/60 text-muted-foreground hover:text-foreground"
+                  aria-label="Sign out"
+                  className="min-w-11 p-0 text-muted-foreground"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
+                  <LogOut aria-hidden="true" className="h-4 w-4" />
                 </Button>
               </>
             ) : (
-              <>
-                <Link href="/login">
-                  <Button
-                    size="sm"
-                    className="min-w-20 whitespace-nowrap bg-primary hover:bg-primary/90 text-primary-foreground"
-                  >
-                    Sign in
-                  </Button>
-                </Link>
-              </>
+              <Button asChild size="sm" className="min-w-20 whitespace-nowrap">
+                <Link href="/login">Sign in</Link>
+              </Button>
             )}
           </nav>
         </div>
