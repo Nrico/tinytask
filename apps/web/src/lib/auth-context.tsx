@@ -1,180 +1,221 @@
-"use client"
+"use client";
 
-import { useRouter } from 'next/navigation';
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { auth, db, googleProvider } from './firebase';
-import { 
-    signInWithEmailAndPassword, 
-    createUserWithEmailAndPassword, 
-    signOut, 
-    signInWithPopup, 
-    onAuthStateChanged
-} from 'firebase/auth';
-import { doc, setDoc, onSnapshot, getDoc } from 'firebase/firestore';
+import { useRouter } from "next/navigation";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import {
+  auth,
+  db,
+  accountsConfigured,
+  googleProvider,
+  facebookProvider,
+} from "./firebase";
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  signInWithPopup,
+  onAuthStateChanged,
+  updateProfile,
+  sendPasswordResetEmail,
+} from "firebase/auth";
+import { doc, onSnapshot } from "firebase/firestore";
+import { accountRequest } from "./account-client";
+import { restorePreferences, type ToolPreferences } from "./tool-preferences";
 
-export type UserPlan = 'free' | 'pro';
-export type UserRole = 'user' | 'admin';
-
+export type UserPlan = "free" | "pro";
+export type UserRole = "user" | "admin";
 export interface User {
-    id: string;
-    name: string;
-    email: string;
-    plan: UserPlan;
-    role: UserRole;
+  id: string;
+  name: string;
+  email: string;
+  plan: UserPlan;
+  role: UserRole;
 }
-
 interface AuthContextType {
-    user: User | null;
-    isLoading: boolean;
-    loginWithPassword: (email: string, password: string) => Promise<void>;
-    signUp: (email: string, password: string, name: string) => Promise<void>;
-    loginWithGoogle: () => Promise<void>;
-    logout: () => Promise<void>;
-    upgradeToPro: () => Promise<void>;
+  user: User | null;
+  accountsAvailable: boolean;
+  isLoading: boolean;
+  accountError: string;
+  billingError: string;
+  isBillingLoading: boolean;
+  loginWithPassword: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string, name?: string) => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
+  loginWithFacebook: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+  logout: () => Promise<void>;
+  upgradeToPro: () => Promise<void>;
 }
-
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-    const router = useRouter();
-    const [user, setUser] = useState<User | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+export function AuthProvider({
+  children,
+  serverReady = false,
+}: {
+  children: React.ReactNode;
+  serverReady?: boolean;
+}) {
+  const accountsAvailable = accountsConfigured && serverReady;
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(accountsAvailable);
+  const [accountError, setAccountError] = useState("");
+  const [billingError, setBillingError] = useState("");
+  const [isBillingLoading, setIsBillingLoading] = useState(false);
 
-    // Sync Firestore document state in real-time
-    useEffect(() => {
-        let unsubscribeDoc: (() => void) | null = null;
-
-        const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
-            // Clean up existing Firestore listener if user state transitions
-            if (unsubscribeDoc) {
-                unsubscribeDoc();
-                unsubscribeDoc = null;
-            }
-
-            if (firebaseUser) {
-                const userRef = doc(db, 'users', firebaseUser.uid);
-                
-                try {
-                    // Check existence with a single read first
-                    const docSnap = await getDoc(userRef);
-                    if (!docSnap.exists()) {
-                        // Create baseline profile document
-                        const newDoc = {
-                            name: firebaseUser.displayName || 'User',
-                            email: firebaseUser.email || '',
-                            plan: 'free' as UserPlan,
-                            role: 'user' as UserRole,
-                            createdAt: new Date().toISOString(),
-                        };
-                        await setDoc(userRef, newDoc);
-                    }
-                } catch (err) {
-                    console.error("Error ensuring user baseline document:", err);
-                }
-
-                // Subscribe to real-time changes
-                unsubscribeDoc = onSnapshot(userRef, (snapshot) => {
-                    if (snapshot.exists()) {
-                        const data = snapshot.data();
-                        setUser({
-                            id: firebaseUser.uid,
-                            name: data.name || firebaseUser.displayName || 'User',
-                            email: firebaseUser.email || '',
-                            plan: data.plan || 'free',
-                            role: data.role || 'user',
-                        });
-                    }
-                    setIsLoading(false);
-                }, (error) => {
-                    console.error("Error reading user document snapshot:", error);
-                    setIsLoading(false);
-                });
-            } else {
-                setUser(null);
-                setIsLoading(false);
-            }
-        });
-
-        return () => {
-            unsubscribeAuth();
-            if (unsubscribeDoc) {
-                unsubscribeDoc();
-            }
-        };
-    }, []);
-
-    const loginWithPassword = async (email: string, password: string) => {
-        await signInWithEmailAndPassword(auth, email, password);
-    };
-
-    const signUp = async (email: string, password: string, name: string) => {
-        const credential = await createUserWithEmailAndPassword(auth, email, password);
-        const userRef = doc(db, 'users', credential.user.uid);
-        await setDoc(userRef, {
-            name,
-            email,
-            plan: 'free',
-            role: 'user',
-            createdAt: new Date().toISOString(),
-        });
-    };
-
-    const loginWithGoogle = async () => {
-        await signInWithPopup(auth, googleProvider);
-    };
-
-    const logout = async () => {
-        await signOut(auth);
-    };
-
-    const upgradeToPro = async () => {
-        setIsLoading(true);
+  useEffect(() => {
+    if (!accountsAvailable) return;
+    let version = 0;
+    let unsubscribeDoc: (() => void) | undefined;
+    const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      const current = ++version;
+      unsubscribeDoc?.();
+      setUser(null);
+      setAccountError("");
+      setBillingError("");
+      if (!firebaseUser) {
+        setIsLoading(false);
+        return;
+      }
+      setIsLoading(true);
+      const baseline: User = {
+        id: firebaseUser.uid,
+        name: firebaseUser.displayName || "",
+        email: firebaseUser.email || "",
+        plan: "free",
+        role: "user",
+      };
+      try {
+        const data = await accountRequest<{
+          user: User;
+          preferences: ToolPreferences;
+        }>("/api/account");
+        if (current !== version) return;
         try {
-            const token = await auth.currentUser?.getIdToken();
-            if (!token) {
-                router.push('/login?plan=pro');
-                return;
-            }
-            const res = await fetch('/api/checkout', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-            const data = await res.json();
-            if (data.url) {
-                window.location.href = data.url;
-            } else {
-                alert(data.error || 'Failed to initialize checkout.');
-            }
-        } catch (err) {
-            console.error('Upgrade to Pro error:', err);
-            alert('Something went wrong. Please try again.');
-        } finally {
-            setIsLoading(false);
+          restorePreferences(data.preferences);
+        } catch {
+          /* Account sign-in works when browser storage is unavailable. */
         }
+        setUser(data.user);
+        unsubscribeDoc = onSnapshot(
+          doc(db, "users", firebaseUser.uid),
+          (snapshot) => {
+            if (current !== version || !snapshot.exists()) return;
+            const profile = snapshot.data();
+            setUser({
+              ...baseline,
+              name: profile.name || baseline.name,
+              plan: profile.plan === "pro" ? "pro" : "free",
+              role: profile.role === "admin" ? "admin" : "user",
+            });
+          },
+          () => {
+            if (current === version)
+              setAccountError(
+                "Your account is signed in, but live plan updates are unavailable. Refresh to try again.",
+              );
+          },
+        );
+      } catch {
+        if (current === version) {
+          setUser(baseline);
+          setAccountError(
+            "You are signed in, but your saved account could not be loaded. Refresh before making changes.",
+          );
+        }
+      } finally {
+        if (current === version) setIsLoading(false);
+      }
+    });
+    return () => {
+      ++version;
+      unsubscribeAuth();
+      unsubscribeDoc?.();
     };
+  }, [accountsAvailable]);
 
-    return (
-        <AuthContext.Provider value={{ 
-            user, 
-            isLoading, 
-            loginWithPassword, 
-            signUp, 
-            loginWithGoogle, 
-            logout, 
-            upgradeToPro 
-        }}>
-            {children}
-        </AuthContext.Provider>
-    );
-}
-
-export function useAuth() {
-    const context = useContext(AuthContext);
-    if (context === undefined) {
-        throw new Error('useAuth must be used within an AuthProvider');
+  const loginWithPassword = useCallback(
+    async (email: string, password: string) => {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+    },
+    [],
+  );
+  const signUp = useCallback(
+    async (email: string, password: string, name?: string) => {
+      const credential = await createUserWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password,
+      );
+      if (name?.trim())
+        await updateProfile(credential.user, { displayName: name.trim() });
+    },
+    [],
+  );
+  const loginWithGoogle = useCallback(async () => {
+    await signInWithPopup(auth, googleProvider);
+  }, []);
+  const loginWithFacebook = useCallback(async () => {
+    await signInWithPopup(auth, facebookProvider);
+  }, []);
+  const resetPassword = useCallback(async (email: string) => {
+    await sendPasswordResetEmail(auth, email.trim());
+  }, []);
+  const logout = useCallback(async () => {
+    await signOut(auth);
+  }, []);
+  const upgradeToPro = useCallback(async () => {
+    if (!auth.currentUser) {
+      router.push("/login?plan=pro");
+      return;
     }
-    return context;
+    setBillingError("");
+    setIsBillingLoading(true);
+    try {
+      const data = await accountRequest<{ url: string }>("/api/checkout", {
+        method: "POST",
+      });
+      window.location.assign(data.url);
+    } catch (error) {
+      setBillingError(
+        error instanceof Error
+          ? error.message
+          : "Checkout is unavailable. Please try again.",
+      );
+    } finally {
+      setIsBillingLoading(false);
+    }
+  }, [router]);
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        accountsAvailable,
+        isLoading,
+        accountError,
+        billingError,
+        isBillingLoading,
+        loginWithPassword,
+        signUp,
+        loginWithGoogle,
+        loginWithFacebook,
+        resetPassword,
+        logout,
+        upgradeToPro,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
+  return context;
 }

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X, ShieldCheck } from "lucide-react";
 import { ToolCard } from "@/components/ui/tool-card";
+import { WelcomeHero } from "@/components/layout/welcome-hero";
 import { ALL_TOOLS } from "@/components/layout/header";
 
 const categories = [
@@ -50,18 +51,15 @@ export default function Home() {
 
   return (
     <main id="main-content">
+      <WelcomeHero />
       <section className="border-b bg-card/50">
         <div className="container mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-          <p className="mb-3 text-sm font-semibold text-primary">
-            Simple tools for everyday tasks
-          </p>
-          <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-            What do you need to get done?
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            Clean up text, fix a spreadsheet, make an invoice, or resize a
-            photo. Pick a tool and start right away.
-          </p>
+          <h2
+            id="find-tool"
+            className="scroll-mt-20 text-2xl font-bold tracking-tight"
+          >
+            Find a tool for your task
+          </h2>
           <div className="relative mt-7 max-w-2xl">
             <Search
               className="pointer-events-none absolute left-4 top-4 h-5 w-5 text-muted-foreground"
@@ -189,7 +187,8 @@ export default function Home() {
           <div>
             <h2 className="text-lg font-semibold">Start with the free tools</h2>
             <p className="mt-1 text-base text-muted-foreground">
-              Standard tools and exports are free. Pro adds advanced options.
+              Use the tools right away, or create a free account to keep your
+              brand ready for next time.
             </p>
           </div>
           <Link

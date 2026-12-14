@@ -1,19 +1,31 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  FacebookAuthProvider,
+} from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-const firebaseConfig = {
-    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyDummyKeyForStaticBuilds",
-    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "tinytask-dummy.firebaseapp.com",
-    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "tinytask-dummy",
-    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "tinytask-dummy.appspot.com",
-    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "1234567890",
-    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:1234567890:web:1234567890abcdef",
-};
-
-// Initialize Firebase client (prevent double-initialization on HMR)
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-
+export const accountsConfigured = Boolean(
+  process.env.NEXT_PUBLIC_FIREBASE_API_KEY &&
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID &&
+  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+);
+// Build-only values let public tools run before accounts are connected. Account actions are disabled until configured.
+const app = getApps().length
+  ? getApp()
+  : initializeApp({
+      apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "build-only-key",
+      authDomain:
+        process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ||
+        "tinytask-unconfigured.firebaseapp.com",
+      projectId:
+        process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "tinytask-unconfigured",
+      appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+    });
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+export const facebookProvider = new FacebookAuthProvider();
+facebookProvider.addScope("email");
