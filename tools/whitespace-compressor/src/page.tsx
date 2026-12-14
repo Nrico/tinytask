@@ -183,9 +183,14 @@ export default function WhitespaceCompressorPage() {
     setOutputText("")
   }
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!outputText) return
-    navigator.clipboard.writeText(outputText)
+    try {
+      await navigator.clipboard.writeText(outputText)
+    } catch {
+      window.alert("Could not copy. Select the result and copy it manually.")
+      return
+    }
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -222,7 +227,7 @@ export default function WhitespaceCompressorPage() {
                 className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-ring"
               />
               <Label htmlFor="trimTrailing" className="text-xs font-medium text-slate-600 cursor-pointer select-none">
-                Trim Line Ends (Trailing)
+                Remove spaces at line ends
               </Label>
             </div>
 
@@ -235,7 +240,7 @@ export default function WhitespaceCompressorPage() {
                 className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-ring"
               />
               <Label htmlFor="trimLeading" className="text-xs font-medium text-slate-600 cursor-pointer select-none">
-                Trim Line Starts (Leading)
+                Remove spaces at line starts
               </Label>
             </div>
 
@@ -249,7 +254,7 @@ export default function WhitespaceCompressorPage() {
                 className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-ring disabled:opacity-50"
               />
               <Label htmlFor="collapseNewlines" className="text-xs font-medium text-slate-600 cursor-pointer select-none disabled:opacity-50">
-                Collapse Multiple Newlines
+                Reduce repeated blank lines
               </Label>
             </div>
 
@@ -280,7 +285,7 @@ export default function WhitespaceCompressorPage() {
                 className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-ring"
               />
               <Label htmlFor="stripZeroWidth" className="text-xs font-medium text-slate-600 cursor-pointer select-none">
-                Strip Zero-Width (Invisible)
+                Remove invisible characters
               </Label>
             </div>
 
@@ -293,7 +298,7 @@ export default function WhitespaceCompressorPage() {
                 className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-ring"
               />
               <Label htmlFor="replaceNbsps" className="text-xs font-medium text-slate-600 cursor-pointer select-none">
-                Normalize Non-Breaking Spaces
+                Use regular spaces
               </Label>
             </div>
 
@@ -333,7 +338,7 @@ export default function WhitespaceCompressorPage() {
           {inputText && (
             <Card className="bg-slate-50 border shadow-2xs">
               <CardContent className="p-4 space-y-2.5 text-xs">
-                <div className="font-bold text-slate-700 uppercase tracking-wide text-[10px] text-slate-400">Sanitation Metrics</div>
+                <div className="font-bold text-slate-700 uppercase tracking-wide text-[10px] text-slate-400">Changes made</div>
                 <div className="space-y-1 text-[11px] text-slate-500">
                   <div className="flex justify-between">
                     <span>Initial Characters:</span>
@@ -344,7 +349,7 @@ export default function WhitespaceCompressorPage() {
                     <span className="font-mono text-slate-700 font-semibold">{stats.finalChars}</span>
                   </div>
                   <div className="flex justify-between font-bold text-primary border-t pt-1.5 mt-1.5">
-                    <span>Total Bytes Saved:</span>
+                    <span>Characters removed:</span>
                     <span>{stats.initialChars - stats.finalChars} chars</span>
                   </div>
                 </div>
@@ -369,13 +374,13 @@ export default function WhitespaceCompressorPage() {
         </div>
       }
       previewContent={
-        <div className="flex flex-col md:flex-row gap-6 w-full h-[calc(100vh-140px)] min-h-[300px]">
+        <div className="flex flex-col xl:flex-row gap-5 w-full min-h-[36rem] xl:h-[42rem]">
           {/* Input Panel */}
-          <div className="flex-1 flex flex-col bg-white rounded-xl border shadow-xs overflow-hidden">
+          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
             <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Scissors className="w-3.5 h-3.5 text-slate-400" />
-                1. Input Messy Whitespace Text
+                Your text
               </span>
               <div className="flex gap-2">
                 <button
@@ -395,7 +400,7 @@ export default function WhitespaceCompressorPage() {
               </div>
             </div>
             
-            <textarea
+            <textarea aria-label="Your text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-transparent text-slate-800"
@@ -404,7 +409,7 @@ export default function WhitespaceCompressorPage() {
           </div>
 
           {/* Output Panel with Tab Control */}
-          <div className="flex-1 flex flex-col bg-white rounded-xl border shadow-xs overflow-hidden">
+          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
             <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
               <div className="flex gap-1.5 bg-slate-200/60 p-0.5 rounded-lg border">
                 <button
@@ -413,7 +418,7 @@ export default function WhitespaceCompressorPage() {
                     activeTab === "raw" ? "bg-white text-slate-800 shadow-2xs" : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  <Code className="w-3.5 h-3.5" /> Clean Raw
+                  <Code className="w-3.5 h-3.5" /> Result
                 </button>
                 <button
                   onClick={() => setActiveTab("visual")}
@@ -424,7 +429,7 @@ export default function WhitespaceCompressorPage() {
                       : "text-slate-500 hover:text-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
                   }`}
                 >
-                  <Eye className="w-3.5 h-3.5" /> Highlighter
+                  <Eye className="w-3.5 h-3.5" /> Show changes
                 </button>
               </div>
 
@@ -435,13 +440,13 @@ export default function WhitespaceCompressorPage() {
                 className="h-8 gap-1 text-xs"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                {copied ? "Copied!" : "Copy Output"}
+                {copied ? "Copied!" : "Copy result"}
               </Button>
             </div>
             
             <div className="flex-1 overflow-hidden relative">
               {activeTab === "raw" ? (
-                <textarea
+                <textarea aria-label="Result"
                   readOnly
                   value={outputText}
                   className="w-full h-full p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/20 text-slate-700 cursor-text"

@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useId } from 'react';
 import { Upload, CheckCircle2 } from 'lucide-react';
 import { cn } from '@tinytask/utils';
 
@@ -16,7 +16,7 @@ interface FileUploaderProps {
 }
 
 export function FileUploader({
-    id = "file-upload",
+    id: providedId,
     onFileSelect,
     selectedFileName,
     accept = "*",
@@ -25,6 +25,8 @@ export function FileUploader({
     className,
     icon
 }: FileUploaderProps) {
+    const generatedId = useId();
+    const id = providedId || generatedId;
     const handleDrop = useCallback((e: React.DragEvent) => {
         e.preventDefault();
         e.stopPropagation();
@@ -43,7 +45,11 @@ export function FileUploader({
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
-            onFileSelect(e.target.files[0]);
+            const file = e.target.files[0];
+            if (allowedExtensions.length && !allowedExtensions.some(ext => file.name.toLowerCase().endsWith(ext.toLowerCase()))) {
+                window.alert(`Choose a file ending in ${allowedExtensions.join(", ")}.`);
+            } else { onFileSelect(file); }
+            e.target.value = "";
         }
     };
 
@@ -52,7 +58,7 @@ export function FileUploader({
             onDrop={handleDrop}
             onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
             className={cn(
-                "border-2 border-dashed rounded-xl p-8 text-center hover:bg-muted/40 transition-colors cursor-pointer bg-card",
+                "border-2 border-dashed rounded-xl p-8 text-center hover:bg-muted/40 transition-colors cursor-pointer bg-card focus-within:outline-2 focus-within:outline-ring focus-within:outline-offset-2",
                 selectedFileName ? "border-primary bg-primary/5 hover:bg-primary/5" : "border-border",
                 className
             )}
@@ -60,7 +66,7 @@ export function FileUploader({
             <input
                 type="file"
                 id={id}
-                className="hidden"
+                className="sr-only"
                 accept={accept}
                 onChange={handleChange}
             />

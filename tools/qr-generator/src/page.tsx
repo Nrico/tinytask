@@ -135,34 +135,29 @@ export default function QrGeneratorPage() {
         }
     }, [text, color, bgColor, codeType]);
 
+    const [exportStatus, setExportStatus] = useState('');
+    const qrRef = useRef<HTMLCanvasElement>(null);
+    const renderSize = Number.isFinite(size) ? Math.max(128, Math.min(1024, size)) : 256;
+    const contentTooLong = new TextEncoder().encode(text).length > 1200;
+    const validBarcode = /^[\x20-\x7e]+$/.test(text);
+    const canExport = !!text.trim() && !contentTooLong && (codeType === 'qr' || validBarcode);
+
     const downloadCode = () => {
-        if (codeType === 'qr') {
-            const canvas = document.getElementById("qr-code") as HTMLCanvasElement;
-            if (canvas) {
-                const pngUrl = canvas
-                    .toDataURL("image/png")
-                    .replace("image/png", "image/octet-stream");
-                const downloadLink = document.createElement("a");
-                downloadLink.href = pngUrl;
-                downloadLink.download = "qr-code.png";
-                document.body.appendChild(downloadLink);
-                downloadLink.click();
-                document.body.removeChild(downloadLink);
-            }
-        } else {
-            const canvas = barcodeRef.current;
-            if (canvas) {
-                const pngUrl = canvas
-                    .toDataURL("image/png")
-                    .replace("image/png", "image/octet-stream");
-                const downloadLink = document.createElement("a");
-                downloadLink.href = pngUrl;
-                downloadLink.download = `barcode_${Date.now()}.png`;
-                document.body.appendChild(downloadLink);
-                downloadLink.click();
-                document.body.removeChild(downloadLink);
-            }
-        }
+        if (!canExport) return;
+        const canvas = codeType === 'qr' ? qrRef.current : barcodeRef.current;
+        if (!canvas) { setExportStatus('The code is not ready. Try again.'); return; }
+        canvas.toBlob(blob => {
+            if (!blob) { setExportStatus('Could not create the image. Try again.'); return; }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = codeType === 'qr' ? 'qr-code.png' : 'barcode.png';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+            setExportStatus('PNG ready. Check your browser downloads.');
+        }, 'image/png');
     };
 
     return (
@@ -274,8 +269,9 @@ export default function QrGeneratorPage() {
                                 {codeType === 'qr' ? (
                                     <QRCodeCanvas
                                         id="qr-code"
-                                        value={text}
-                                        size={size}
+                                        ref={qrRef}
+                                        value={canExport ? text : " "}
+                                        size={renderSize}
                                         fgColor={color}
                                         bgColor={bgColor}
                                         level={"H"}
@@ -293,10 +289,11 @@ export default function QrGeneratorPage() {
                         </CardContent>
                     </Card>
 
-                    <Button onClick={downloadCode} className="w-full" size="lg">
+                    <Button disabled={!canExport} onClick={downloadCode} className="w-full" size="lg">
                         <Download className="mr-2 h-4 w-4" />
                         Download PNG
                     </Button>
+                    <p role="status" className="text-sm text-muted-foreground">{contentTooLong ? 'Use shorter content (up to 1,200 bytes).' : !text.trim() ? 'Enter some content to create a code.' : codeType === 'barcode' && !validBarcode ? 'Barcodes support basic letters, numbers, and punctuation. Use a QR code for other characters.' : exportStatus}</p>
                 </div>
             }
         />

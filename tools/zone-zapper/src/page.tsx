@@ -1,244 +1,232 @@
-"use client"
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { Button } from '@tinytask/ui/buttons/button';
-import { Label } from '@tinytask/ui/forms/label';
-import { Card, CardContent } from '@tinytask/ui/cards/card';
-import { ArrowLeft, Globe, Clock, Plus, Trash2, Sun, Moon } from 'lucide-react';
-import Link from 'next/link';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@tinytask/ui/forms/select"
-import { Slider } from "@tinytask/ui/forms/slider"
+import React, { useEffect, useState } from "react";
+import { ToolLayout } from "@tinytask/ui/layouts/tool-layout";
+import { Button } from "@tinytask/ui/buttons/button";
+import { Label } from "@tinytask/ui/forms/label";
+import { localDateInputValue } from "@tinytask/utils";
+import { Input } from "@tinytask/ui/forms/input";
+import { Trash2 } from "lucide-react";
 
-// Common timezones
 const CITIES = [
-    { name: 'Los Angeles', zone: 'America/Los_Angeles' },
-    { name: 'New York', zone: 'America/New_York' },
-    { name: 'London', zone: 'Europe/London' },
-    { name: 'Paris', zone: 'Europe/Paris' },
-    { name: 'Dubai', zone: 'Asia/Dubai' },
-    { name: 'Mumbai', zone: 'Asia/Kolkata' },
-    { name: 'Singapore', zone: 'Asia/Singapore' },
-    { name: 'Tokyo', zone: 'Asia/Tokyo' },
-    { name: 'Sydney', zone: 'Australia/Sydney' },
+  { name: "Los Angeles", zone: "America/Los_Angeles" },
+  { name: "Denver", zone: "America/Denver" },
+  { name: "Chicago", zone: "America/Chicago" },
+  { name: "New York", zone: "America/New_York" },
+  { name: "Mexico City", zone: "America/Mexico_City" },
+  { name: "São Paulo", zone: "America/Sao_Paulo" },
+  { name: "London", zone: "Europe/London" },
+  { name: "Paris", zone: "Europe/Paris" },
+  { name: "Johannesburg", zone: "Africa/Johannesburg" },
+  { name: "Dubai", zone: "Asia/Dubai" },
+  { name: "Mumbai", zone: "Asia/Kolkata" },
+  { name: "Singapore", zone: "Asia/Singapore" },
+  { name: "Tokyo", zone: "Asia/Tokyo" },
+  { name: "Sydney", zone: "Australia/Sydney" },
+  { name: "Auckland", zone: "Pacific/Auckland" },
 ];
-
-export default function ZoneZapperPage() {
-    const [selectedCities, setSelectedCities] = useState<string[]>(['America/New_York', 'Europe/London', 'Asia/Tokyo']);
-    const [sliderValue, setSliderValue] = useState([12]); // 12 PM local time (relative to first city or user local?) 
-    // Let's make the slider represent the time in the FIRST city in the list (or a reference time).
-    // Actually, user request says "slider (0-24 hours) representing the meeting time".
-    // Let's assume the slider controls UTC time for simplicity, or maybe the first city's time.
-    // Let's control UTC time to be neutral. 0-24 UTC.
-
-    // Better UX: Slider controls the time of the first selected city.
-
-    const referenceCity = selectedCities[0] || 'UTC';
-
-    // Helper to format time
-    const formatTime = (date: Date, zone: string) => {
-        return new Intl.DateTimeFormat('en-US', {
-            hour: 'numeric',
-            minute: 'numeric',
-            hour12: true,
-            timeZone: zone,
-            weekday: 'short'
-        }).format(date);
-    };
-
-    const getHourInZone = (date: Date, zone: string) => {
-        const str = new Intl.DateTimeFormat('en-US', {
-            hour: 'numeric',
-            hour12: false,
-            timeZone: zone
-        }).format(date);
-        return parseInt(str, 10);
-    };
-
-    // Calculate the Date object based on slider value (hours from 0-24) applied to TODAY
-    // We need a reference date. Let's use today.
-    const getReferenceDate = (hours: number) => {
-        const now = new Date();
-        // We want to set the time such that in 'referenceCity', it is 'hours' o'clock.
-        // This is tricky with Intl. 
-        // Alternative: Slider is simply 0-24 UTC.
-        // Let's stick to: Slider is 0-24 hours in the FIRST city.
-
-        // 1. Get current date in reference city
-        // 2. Set hour to slider value
-        // 3. Convert to UTC timestamp to derive other times
-
-        // Hacky way to set time in a timezone:
-        // Create a date string "YYYY-MM-DD HH:00:00" and append offset? No, offset changes.
-        // Let's use a library-free approach.
-        // We can find the offset of the reference city for today.
-
-        // Simpler approach:
-        // Just use UTC for the slider logic internally, but display "Slider Time" as "UTC Time".
-        // Or, just use the browser's local time as the "base" for the slider?
-        // Let's use the first city as the anchor.
-
-        // If slider is 14 (2 PM), we want the time in City 1 to be 14:00.
-        // We can construct a date that IS 14:00 in that zone.
-        // const d = new Date();
-        // const str = d.toLocaleString('en-US', { timeZone: referenceCity });
-        // This gives us the current time in that city.
-        // We calculate the difference between "current hour in city" and "slider hour".
-        // Add that difference to the current timestamp.
-
-        const d = new Date();
-        const parts = new Intl.DateTimeFormat('en-US', {
-            hour: 'numeric',
-            minute: 'numeric',
-            second: 'numeric',
-            hour12: false,
-            timeZone: referenceCity
-        }).formatToParts(d);
-
-        const currentHourInCity = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10);
-        const currentMinuteInCity = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
-
-        const diffHours = hours - currentHourInCity;
-        const diffMinutes = 0 - currentMinuteInCity; // Snap to :00
-
-        const targetDate = new Date(d.getTime() + (diffHours * 60 * 60 * 1000) + (diffMinutes * 60 * 1000));
-        return targetDate;
-    };
-
-    const targetDate = getReferenceDate(sliderValue[0]);
-
-    const addCity = (zone: string) => {
-        if (selectedCities.length < 4 && !selectedCities.includes(zone)) {
-            setSelectedCities([...selectedCities, zone]);
-        }
-    };
-
-    const removeCity = (zone: string) => {
-        setSelectedCities(selectedCities.filter(c => c !== zone));
-    };
-
-    return (
-        <div className="container mx-auto px-4 py-8 max-w-4xl sm:px-6 lg:px-8">
-            <div className="mb-8">
-                <Link href="/" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1 mb-4">
-                    <ArrowLeft className="w-4 h-4" /> Back to Home
-                </Link>
-                <div className="flex justify-between items-center">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight">Map Timezone Overlaps for Syncs</h1>
-                        <p className="text-muted-foreground">Find the perfect meeting time across timezones.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div className="grid gap-8">
-                {/* Controls */}
-                <Card>
-                    <CardContent className="p-6 space-y-6">
-                        <div className="space-y-4">
-                            <div className="flex justify-between items-center">
-                                <Label className="text-lg font-semibold">Meeting Time (in {CITIES.find(c => c.zone === referenceCity)?.name})</Label>
-                                <span className="text-2xl font-bold font-mono text-primary">
-                                    {formatTime(targetDate, referenceCity)}
-                                </span>
-                            </div>
-                            <Slider
-                                value={sliderValue}
-                                onValueChange={setSliderValue}
-                                max={24}
-                                step={0.5} // 30 min increments
-                                className="py-4"
-                            />
-                            <div className="flex justify-between text-xs text-muted-foreground">
-                                <span>12 AM</span>
-                                <span>6 AM</span>
-                                <span>12 PM</span>
-                                <span>6 PM</span>
-                                <span>12 AM</span>
-                            </div>
-                        </div>
-
-                        <div className="flex gap-4 items-end">
-                            <div className="flex-1 space-y-2">
-                                <Label>Add City</Label>
-                                <Select onValueChange={addCity}>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select a city..." />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {CITIES.map(city => (
-                                            <SelectItem
-                                                key={city.zone}
-                                                value={city.zone}
-                                                disabled={selectedCities.includes(city.zone)}
-                                            >
-                                                {city.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="text-sm text-muted-foreground pb-2">
-                                {selectedCities.length}/4 Cities
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {/* Cities List */}
-                <div className="grid gap-4">
-                    {selectedCities.map((zone) => {
-                        const hour = getHourInZone(targetDate, zone);
-                        const isBusinessHours = hour >= 9 && hour < 17; // 9 AM - 5 PM
-                        const isSleepingHours = hour >= 22 || hour < 7; // 10 PM - 7 AM
-
-                        // Determine status color
-                        let statusColor = "bg-slate-100 border-slate-200"; // Neutral
-                        let statusText = "text-slate-600";
-                        let icon = <Clock className="w-5 h-5" />;
-
-                        if (isBusinessHours) {
-                            statusColor = "bg-green-50 border-green-200";
-                            statusText = "text-green-700";
-                            icon = <Sun className="w-5 h-5 text-green-600" />;
-                        } else if (isSleepingHours) {
-                            statusColor = "bg-red-50 border-red-200";
-                            statusText = "text-red-700";
-                            icon = <Moon className="w-5 h-5 text-red-600" />;
-                        }
-
-                        const cityLabel = CITIES.find(c => c.zone === zone)?.name || zone;
-
-                        return (
-                            <div key={zone} className={`flex items-center justify-between p-6 rounded-lg border-2 transition-colors ${statusColor}`}>
-                                <div className="flex items-center gap-4">
-                                    <div className={`p-3 rounded-full bg-white shadow-sm ${statusText}`}>
-                                        {icon}
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold text-lg">{cityLabel}</h3>
-                                        <p className={`text-sm font-medium ${statusText}`}>
-                                            {isBusinessHours ? 'Business Hours' : isSleepingHours ? 'Off Hours' : 'Personal Time'}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-6">
-                                    <div className="text-right">
-                                        <p className="text-3xl font-bold font-mono tracking-tight">
-                                            {new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric', hour12: true, timeZone: zone }).format(targetDate)}
-                                        </p>
-                                        <p className="text-sm text-muted-foreground">
-                                            {new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: zone }).format(targetDate)}
-                                        </p>
-                                    </div>
-                                    <Button variant="ghost" size="icon" onClick={() => removeCity(zone)} className="text-muted-foreground hover:text-destructive">
-                                        <Trash2 className="w-4 h-4" />
-                                    </Button>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
-        </div>
+function partsAt(date: Date, zone: string) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: zone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const get = (type: string) =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return {
+    year: get("year"),
+    month: get("month"),
+    day: get("day"),
+    hour: get("hour"),
+    minute: get("minute"),
+  };
+}
+// Resolve a wall-clock time in the reference city, including half-hour offsets and DST.
+function dateInZone(value: string, minutes: number, zone: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const wallTime = Date.UTC(
+    year,
+    month - 1,
+    day,
+    Math.floor(minutes / 60),
+    minutes % 60,
+  );
+  let timestamp = wallTime;
+  for (let i = 0; i < 4; i++) {
+    const part = partsAt(new Date(timestamp), zone);
+    const displayed = Date.UTC(
+      part.year,
+      part.month - 1,
+      part.day,
+      part.hour,
+      part.minute,
     );
+    const correction = wallTime - displayed;
+    if (!correction) return new Date(timestamp);
+    timestamp += correction;
+  }
+  return null; // A skipped time when clocks move forward.
+}
+export default function ZoneZapperPage() {
+  const [cities, setCities] = useState([
+    "America/New_York",
+    "Europe/London",
+    "Asia/Tokyo",
+  ]);
+  const [minutes, setMinutes] = useState(12 * 60);
+  const [date, setDate] = useState("");
+  useEffect(() => setDate(localDateInputValue()), []);
+  const reference = cities[0];
+  const referenceName =
+    CITIES.find((city) => city.zone === reference)?.name || reference;
+  const target = dateInZone(date, minutes, reference);
+  const hours = target ? cities.map((zone) => partsAt(target, zone).hour) : [];
+  const overlap =
+    hours.length > 0 && hours.every((hour) => hour >= 9 && hour < 17);
+  return (
+    <ToolLayout
+      title="Compare time zones"
+      description="Find a meeting time across cities."
+      sidebarContent={
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="meeting-date">Meeting date</Label>
+            <Input
+              id="meeting-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </div>
+          <div className="space-y-3">
+            <Label htmlFor="meeting-time">Time in {referenceName}</Label>
+            <p className="text-2xl font-semibold tabular-nums">
+              {String(Math.floor(minutes / 60)).padStart(2, "0")}:
+              {String(minutes % 60).padStart(2, "0")}
+            </p>
+            <input
+              id="meeting-time"
+              aria-label={`Meeting time in ${referenceName}`}
+              className="min-h-11 w-full accent-primary"
+              type="range"
+              min={0}
+              max={1410}
+              step={30}
+              value={minutes}
+              onChange={(e) => setMinutes(Number(e.target.value))}
+            />
+            <p className="text-sm text-muted-foreground">
+              Times change in 30-minute steps. The first city sets the reference
+              time.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="meeting-city">Add a city ({cities.length}/4)</Label>
+            <select
+              id="meeting-city"
+              className="min-h-11 w-full rounded-lg border bg-background px-3 text-base"
+              disabled={cities.length >= 4}
+              value=""
+              onChange={(e) => {
+                if (e.target.value && !cities.includes(e.target.value))
+                  setCities([...cities, e.target.value]);
+              }}
+            >
+              <option value="">Choose a city</option>
+              {CITIES.filter((city) => !cities.includes(city.zone)).map(
+                (city) => (
+                  <option key={city.zone} value={city.zone}>
+                    {city.name}
+                  </option>
+                ),
+              )}
+            </select>
+          </div>
+        </div>
+      }
+      previewContent={
+        <div className="space-y-4">
+          <p
+            role="status"
+            className="rounded-lg border bg-background p-4 text-base"
+          >
+            {!target
+              ? "Choose a valid date and time. Some times do not exist when clocks move forward."
+              : overlap
+                ? "This time is within 9 AM–5 PM for all selected cities."
+                : "Some cities are outside 9 AM–5 PM. Adjust the time to compare."}
+          </p>
+          {target &&
+            cities.map((zone, index) => {
+              const hour = partsAt(target, zone).hour;
+              const working = hour >= 9 && hour < 17;
+              const name =
+                CITIES.find((city) => city.zone === zone)?.name || zone;
+              return (
+                <section
+                  key={zone}
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-background p-5"
+                >
+                  <div>
+                    <h2 className="text-lg font-semibold">
+                      {name}
+                      {index === 0 && (
+                        <span className="ml-2 text-sm font-normal text-muted-foreground">
+                          Reference city
+                        </span>
+                      )}
+                    </h2>
+                    <p
+                      className={`mt-1 text-sm ${working ? "text-primary" : "text-muted-foreground"}`}
+                    >
+                      {working ? "Within work hours" : "Outside work hours"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <p className="text-2xl font-semibold tabular-nums">
+                        {target.toLocaleTimeString(undefined, {
+                          timeZone: zone,
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {target.toLocaleDateString(undefined, {
+                          timeZone: zone,
+                          weekday: "short",
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove ${name}`}
+                      disabled={cities.length === 1}
+                      onClick={() =>
+                        setCities(cities.filter((city) => city !== zone))
+                      }
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </section>
+              );
+            })}
+          <p className="text-sm text-muted-foreground">
+            Work hours are a guide. Check each person’s availability before
+            scheduling.
+          </p>
+        </div>
+      }
+    />
+  );
 }

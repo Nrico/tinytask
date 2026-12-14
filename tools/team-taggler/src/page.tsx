@@ -1,200 +1,205 @@
-"use client"
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { Button } from '@tinytask/ui/buttons/button';
-import { Label } from '@tinytask/ui/forms/label';
-import { Card, CardContent } from '@tinytask/ui/cards/card';
-import { ArrowLeft, Users, Shuffle, Trophy, RefreshCcw } from 'lucide-react';
-import Link from 'next/link';
-import { Input } from '@tinytask/ui/forms/input';
-import { Textarea } from '@tinytask/ui/forms/textarea';
+import React, { useState } from "react";
+import { ToolLayout } from "@tinytask/ui/layouts/tool-layout";
+import { Button } from "@tinytask/ui/buttons/button";
+import { Input } from "@tinytask/ui/forms/input";
+import { Textarea } from "@tinytask/ui/forms/textarea";
+import { Label } from "@tinytask/ui/forms/label";
+import { Shuffle, Trophy } from "lucide-react";
 
+type Result =
+  | { mode: "pick"; name: string }
+  | { mode: "groups"; groups: string[][] };
 export default function TeamTagglerPage() {
-    const [namesInput, setNamesInput] = useState("Alice\nBob\nCharlie\nDavid\nEve\nFrank\nGrace\nHank");
-    const [mode, setMode] = useState<'pick' | 'groups'>('pick');
-    const [numGroups, setNumGroups] = useState(2);
-    const [result, setResult] = useState<any>(null);
-    const [isAnimating, setIsAnimating] = useState(false);
-    const [displayWinner, setDisplayWinner] = useState<string | null>(null);
-
-    const getNames = () => namesInput.split('\n').filter(n => n.trim() !== '');
-
-    const handlePickOne = () => {
-        const names = getNames();
-        if (names.length === 0) return;
-
-        setIsAnimating(true);
-        setResult(null);
-
-        let count = 0;
-        const maxCount = 20;
-        const interval = setInterval(() => {
-            setDisplayWinner(names[Math.floor(Math.random() * names.length)]);
-            count++;
-            if (count >= maxCount) {
-                clearInterval(interval);
-                const winner = names[Math.floor(Math.random() * names.length)];
-                setDisplayWinner(winner);
-                setResult(winner);
-                setIsAnimating(false);
-            }
-        }, 100);
-    };
-
-    const handleMakeGroups = () => {
-        const names = getNames();
-        if (names.length === 0) return;
-
-        // Fisher-Yates Shuffle
-        const shuffled = [...names];
-        for (let i = shuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-
-        // Split into groups
-        const groups: string[][] = Array.from({ length: numGroups }, () => []);
-        shuffled.forEach((name, i) => {
-            groups[i % numGroups].push(name);
-        });
-
-        setResult(groups);
-    };
-
-    return (
-        <div className="container mx-auto px-4 py-8 max-w-5xl sm:px-6 lg:px-8">
-            <div className="mb-8">
-                <Link href="/" className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1 mb-4">
-                    <ArrowLeft className="w-4 h-4" /> Back to Home
-                </Link>
-                <div className="flex justify-between items-center">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight">Pick Winners & Split Squads</h1>
-                        <p className="text-muted-foreground">Randomly pick a winner or split teams instantly.</p>
-                    </div>
-                </div>
+  const [namesInput, setNamesInput] = useState(
+    "Alice\nBob\nCharlie\nDavid\nEve\nFrank\nGrace\nHank",
+  );
+  const [mode, setMode] = useState<"pick" | "groups">("pick");
+  const [numGroups, setNumGroups] = useState(2);
+  const [result, setResult] = useState<Result | null>(null);
+  const [copyStatus, setCopyStatus] = useState("");
+  const names = namesInput
+    .split("\n")
+    .map((name) => name.trim())
+    .filter(Boolean);
+  const validGroups =
+    Number.isInteger(numGroups) && numGroups >= 2 && numGroups <= names.length;
+  function run() {
+    setCopyStatus("");
+    if (!names.length) return;
+    if (mode === "pick") {
+      setResult({
+        mode,
+        name: names[Math.floor(Math.random() * names.length)],
+      });
+      return;
+    }
+    if (!validGroups) return;
+    const shuffled = [...names];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    const groups: string[][] = Array.from({ length: numGroups }, () => []);
+    shuffled.forEach((name, index) => groups[index % numGroups].push(name));
+    setResult({ mode, groups });
+  }
+  async function copy() {
+    if (!result) return;
+    const text =
+      result.mode === "pick"
+        ? result.name
+        : result.groups
+            .map((group, index) => `Team ${index + 1}\n${group.join("\n")}`)
+            .join("\n\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus("Copied");
+    } catch {
+      setCopyStatus("Could not copy. Select and copy the result manually.");
+    }
+  }
+  return (
+    <ToolLayout
+      title="Pick a name or make teams"
+      description="Choose randomly or split a list into balanced teams."
+      sidebarContent={
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="team-mode">What would you like to do?</Label>
+            <select
+              id="team-mode"
+              value={mode}
+              onChange={(e) => {
+                setMode(e.target.value as "pick" | "groups");
+                setResult(null);
+              }}
+              className="min-h-11 w-full rounded-lg border bg-background px-3 text-base"
+            >
+              <option value="pick">Pick a name</option>
+              <option value="groups">Make teams</option>
+            </select>
+          </div>
+          {mode === "groups" && (
+            <div className="space-y-2">
+              <Label htmlFor="team-count">Number of teams</Label>
+              <Input
+                id="team-count"
+                type="number"
+                min={2}
+                max={Math.max(2, names.length)}
+                value={numGroups || ""}
+                onChange={(e) => {
+                  setNumGroups(Number(e.target.value));
+                  setResult(null);
+                }}
+              />
+              <p className="text-sm text-muted-foreground">
+                Choose 2 to {Math.max(2, names.length)} teams. Teams differ by
+                at most one person.
+              </p>
             </div>
-
-            <div className="grid lg:grid-cols-3 gap-8">
-                {/* Input Column */}
-                <div className="lg:col-span-1 space-y-6">
-                    <Card>
-                        <CardContent className="p-6 space-y-6">
-                            <div className="space-y-2">
-                                <Label>Names List</Label>
-                                <Textarea
-                                    value={namesInput}
-                                    onChange={e => setNamesInput(e.target.value)}
-                                    className="h-64 font-sans"
-                                    placeholder="Enter names, one per line..."
-                                />
-                                <p className="text-xs text-muted-foreground">{getNames().length} names entered</p>
-                            </div>
-
-                            <div className="space-y-4">
-                                <div className="flex bg-slate-100 p-1 rounded-lg">
-                                    <button
-                                        className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${mode === 'pick' ? 'bg-white shadow text-primary' : 'text-slate-500'}`}
-                                        onClick={() => { setMode('pick'); setResult(null); }}
-                                    >
-                                        Pick One
-                                    </button>
-                                    <button
-                                        className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${mode === 'groups' ? 'bg-white shadow text-primary' : 'text-slate-500'}`}
-                                        onClick={() => { setMode('groups'); setResult(null); }}
-                                    >
-                                        Make Groups
-                                    </button>
-                                </div>
-
-                                {mode === 'groups' && (
-                                    <div className="space-y-2">
-                                        <Label>Number of Groups</Label>
-                                        <Input
-                                            type="number"
-                                            min="2"
-                                            max="20"
-                                            value={numGroups}
-                                            onChange={e => setNumGroups(parseInt(e.target.value) || 2)}
-                                        />
-                                    </div>
-                                )}
-
-                                <Button
-                                    className="w-full bg-primary hover:bg-primary/90"
-                                    size="lg"
-                                    onClick={mode === 'pick' ? handlePickOne : handleMakeGroups}
-                                    disabled={isAnimating || getNames().length === 0}
-                                >
-                                    {mode === 'pick' ? (
-                                        <><Trophy className="w-4 h-4 mr-2" /> Pick Winner</>
-                                    ) : (
-                                        <><Shuffle className="w-4 h-4 mr-2" /> Shuffle Teams</>
-                                    )}
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                {/* Results Column */}
-                <div className="lg:col-span-2 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 p-8 flex flex-col items-center justify-center min-h-[500px]">
-                    {mode === 'pick' ? (
-                        <div className="text-center space-y-6">
-                            {isAnimating || result ? (
-                                <div className="animate-in zoom-in duration-300">
-                                    <div className="text-sm font-bold text-primary uppercase tracking-widest mb-4">The Winner Is</div>
-                                    <div className={`text-6xl font-black text-slate-900 ${isAnimating ? 'opacity-50 blur-sm' : 'opacity-100'}`}>
-                                        {displayWinner}
-                                    </div>
-                                    {!isAnimating && (
-                                        <Button variant="outline" className="mt-8" onClick={handlePickOne}>
-                                            <RefreshCcw className="w-4 h-4 mr-2" /> Pick Again
-                                        </Button>
-                                    )}
-                                </div>
-                            ) : (
-                                <div className="text-slate-400 flex flex-col items-center">
-                                    <Trophy className="w-16 h-16 mb-4 opacity-20" />
-                                    <p>Ready to pick a winner...</p>
-                                </div>
-                            )}
-                        </div>
-                    ) : (
-                        <div className="w-full">
-                            {result ? (
-                                <div className="grid sm:grid-cols-2 gap-4 w-full">
-                                    {(result as string[][]).map((group, idx) => (
-                                        <Card key={idx} className="overflow-hidden">
-                                            <div className="bg-primary px-4 py-2 text-white font-bold text-sm flex justify-between">
-                                                <span>Group {idx + 1}</span>
-                                                <span className="opacity-80">{group.length} members</span>
-                                            </div>
-                                            <CardContent className="p-4">
-                                                <ul className="space-y-2">
-                                                    {group.map((member, mIdx) => (
-                                                        <li key={mIdx} className="flex items-center gap-2 text-sm">
-                                                            <div className="w-6 h-6 rounded-full bg-card text-primary flex items-center justify-center text-xs font-bold">
-                                                                {member.charAt(0)}
-                                                            </div>
-                                                            {member}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </CardContent>
-                                        </Card>
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="text-slate-400 flex flex-col items-center text-center">
-                                    <Users className="w-16 h-16 mb-4 opacity-20" />
-                                    <p>Ready to split {getNames().length} people into {numGroups} groups...</p>
-                                </div>
-                            )}
-                        </div>
-                    )}
-                </div>
-            </div>
+          )}
+          <Button
+            className="w-full gap-2"
+            onClick={run}
+            disabled={!names.length || (mode === "groups" && !validGroups)}
+          >
+            {mode === "pick" ? (
+              <Trophy className="h-4 w-4" />
+            ) : (
+              <Shuffle className="h-4 w-4" />
+            )}
+            {mode === "pick" ? "Pick a name" : "Make teams"}
+          </Button>
         </div>
-    );
+      }
+      previewContent={
+        <div className="grid gap-5 xl:grid-cols-2">
+          <div className="rounded-xl border bg-background p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <label className="font-semibold" htmlFor="team-names">
+                Names, one per line
+              </label>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setNamesInput("");
+                  setResult(null);
+                }}
+              >
+                Clear
+              </Button>
+            </div>
+            <Textarea
+              id="team-names"
+              className="min-h-80 text-base"
+              value={namesInput}
+              onChange={(e) => {
+                setNamesInput(e.target.value);
+                setResult(null);
+                setCopyStatus("");
+              }}
+            />
+            <p className="mt-3 text-sm text-muted-foreground">
+              {names.length} entries. Repeated names count as separate entries.
+            </p>
+            <Button
+              className="mt-4 w-full lg:hidden"
+              onClick={run}
+              disabled={!names.length || (mode === "groups" && !validGroups)}
+            >
+              {mode === "pick" ? "Pick a name" : "Make teams"}
+            </Button>
+          </div>
+          <div className="rounded-xl border bg-background p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold">Result</h2>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!result}
+                onClick={copy}
+              >
+                Copy result
+              </Button>
+            </div>
+            <div aria-live="polite">
+              {!result ? (
+                <p className="py-12 text-center text-muted-foreground">
+                  Add your names, choose an option, and run the selection.
+                </p>
+              ) : result.mode === "pick" ? (
+                <p className="break-words py-12 text-center text-4xl font-bold text-primary">
+                  {result.name}
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {result.groups.map((group, index) => (
+                    <section key={index} className="rounded-lg border p-4">
+                      <h3 className="mb-2 font-semibold">
+                        Team {index + 1} · {group.length} people
+                      </h3>
+                      <ul className="list-inside list-disc space-y-1">
+                        {group.map((name, index) => (
+                          <li key={index} className="break-words">
+                            {name}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
+              )}
+            </div>
+            <p role="status" className="mt-3 text-sm text-muted-foreground">
+              {copyStatus}
+            </p>
+          </div>
+        </div>
+      }
+    />
+  );
 }

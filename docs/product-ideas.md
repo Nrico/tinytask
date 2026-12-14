@@ -2,6 +2,13 @@
 
 This document serves as a repository of feature ideas, upcoming micro-apps, and infrastructure expansions.
 
+## Vector animation tutorials (saved December 13, 2026)
+
+- Create tutorial videos for TinyTask's tools using vector animations.
+- Keep their visual style and sequence consistent across the suite: enter content, choose options, review and use the result.
+- Use each tool's shared title, description, and quick-start steps as the starting script.
+- This is an idea for later. Do not generate the videos as part of the current usability work.
+
 ---
 
 ## 1. Upcoming Tools (Micro-apps)

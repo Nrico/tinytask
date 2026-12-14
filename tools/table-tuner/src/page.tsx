@@ -77,8 +77,9 @@ export default function TableTunerPage() {
 
     }, [input, format]);
 
-    const handleCopy = () => {
-        navigator.clipboard.writeText(output);
+    const handleCopy = async () => {
+        try { await navigator.clipboard.writeText(output); }
+        catch { window.alert("Could not copy. Select the result and copy it manually."); return; }
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };

@@ -249,7 +249,7 @@ export default function BrandKitDashboardPage() {
     }
 
     // Helper functions to update current profile in state list
-    const updateActiveProfile = (field: string, value: any) => {
+    const updateActiveProfile = <K extends keyof BrandKit,>(field: K, value: BrandKit[K]) => {
         setProfiles(prev => prev.map(p => {
             if (p.id === activeProfileId) {
                 return {
@@ -526,7 +526,7 @@ export default function BrandKitDashboardPage() {
                             return (
                                 <button
                                     key={tab.id}
-                                    onClick={() => setActiveTab(tab.id as any)}
+                                    onClick={() => setActiveTab(tab.id as typeof activeTab)}
                                     className={`pb-2.5 px-4 border-b-2 flex items-center gap-1.5 transition-all ${
                                         activeTab === tab.id
                                             ? 'border-primary text-primary'

@@ -9,13 +9,13 @@ import { BrandKitProvider } from "@tinytask/ui/brand/brand-context";
 import { BrandKitSync } from "@/components/layout/brand-kit-sync";
 
 export const metadata: Metadata = {
-  title: "TinyTask - Productivity Tools Suite",
-  description: "A collection of premium productivity tools for everyday tasks.",
-  metadataBase: new URL("https://tinytask.com"),
+  title: "TinyTask — Simple tools for everyday tasks",
+  description: "Clean text, fix spreadsheets, make documents, and create useful images with simple browser tools.",
+  metadataBase: new URL("https://tinytask.tech"),
   openGraph: {
-    title: "TinyTask - Productivity Tools Suite",
-    description: "A collection of premium productivity tools for everyday tasks.",
-    url: "https://tinytask.com",
+    title: "TinyTask — Simple tools for everyday tasks",
+    description: "Clean text, fix spreadsheets, make documents, and create useful images with simple browser tools.",
+    url: "https://tinytask.tech",
     siteName: "TinyTask",
     locale: "en_US",
     type: "website",
@@ -24,14 +24,14 @@ export const metadata: Metadata = {
         url: "/og-image.jpeg",
         width: 1200,
         height: 630,
-        alt: "TinyTask - Productivity Tools Suite",
+        alt: "TinyTask — Simple tools for everyday tasks",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "TinyTask - Productivity Tools Suite",
-    description: "A collection of premium productivity tools for everyday tasks.",
+    title: "TinyTask — Simple tools for everyday tasks",
+    description: "Clean text, fix spreadsheets, make documents, and create useful images with simple browser tools.",
     images: ["/og-image.jpeg"],
   },
 };
