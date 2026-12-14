@@ -1,14 +1,17 @@
 "use client"
+import { ToolPanel } from "@tinytask/ui/layouts/tool-panel";
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import React, { useState, useEffect } from "react"
 import { Button } from "@tinytask/ui/buttons/button"
 import { Label } from "@tinytask/ui/forms/label"
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout"
-import { 
-  Clipboard, 
-  Check, 
-  Trash2, 
-  Sparkles, 
+import {
+  Clipboard,
+  Check,
+  Trash2,
+  Sparkles,
   Scissors,
   List,
   ListOrdered,
@@ -26,7 +29,7 @@ const MOCK_MESSY_LIST = `   •   Strawberry Jam - Batch 4
    2) Pear Spread
   [ ] Peach Butter
   [x] Fig Spread
-  
+
   Note: Check jars for cracks before filling.
       - Wash rings and lids.
 `
@@ -34,14 +37,13 @@ const MOCK_MESSY_LIST = `   •   Strawberry Jam - Batch 4
 export default function ListUnbreakerPage() {
   const [inputText, setInputText] = useState(MOCK_MESSY_LIST.trim())
   const [outputText, setOutputText] = useState("")
-  
+
   const [listStyle, setListStyle] = useState<ListStyle>("dash")
   const [stripEmptyLines, setStripEmptyLines] = useState(true)
   const [collapseSpaces, setCollapseSpaces] = useState(true)
   const [trimWhitespace, setTrimWhitespace] = useState(true)
   const [forceListPrefix, setForceListPrefix] = useState(false)
-  
-  const [copied, setCopied] = useState(false)
+
   const [linesUnbroken, setLinesUnbroken] = useState(0)
 
   // Performs formatting and left alignment
@@ -69,14 +71,14 @@ export default function ListUnbreakerPage() {
 
     lines.forEach(line => {
       let cleanLine = trimWhitespc ? line.trim() : line
-      
+
       if (stripEmpty && cleanLine === "") {
         return
       }
 
       // Try to match bullet/list symbol
       const bulletMatch = cleanLine.match(bulletRegex)
-      
+
       let textContent = cleanLine
       let originalSymbol = ""
       const isBullet = !!bulletMatch
@@ -146,11 +148,11 @@ export default function ListUnbreakerPage() {
   // Sync inputs with engine state
   useEffect(() => {
     processText(
-      inputText, 
-      listStyle, 
-      stripEmptyLines, 
-      collapseSpaces, 
-      trimWhitespace, 
+      inputText,
+      listStyle,
+      stripEmptyLines,
+      collapseSpaces,
+      trimWhitespace,
       forceListPrefix
     )
   }, [inputText, listStyle, stripEmptyLines, collapseSpaces, trimWhitespace, forceListPrefix])
@@ -165,17 +167,7 @@ export default function ListUnbreakerPage() {
     setLinesUnbroken(0)
   }
 
-  const handleCopy = async () => {
-    if (!outputText) return
-    try {
-      await navigator.clipboard.writeText(outputText)
-    } catch {
-      window.alert("Could not copy. Select the result and copy it manually.")
-      return
-    }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+
 
   return (
     <ToolLayout
@@ -255,7 +247,7 @@ export default function ListUnbreakerPage() {
 
           <div className="space-y-4 border-t pt-4">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Settings</Label>
-            
+
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -319,63 +311,47 @@ export default function ListUnbreakerPage() {
       previewContent={
         <div className="flex flex-col xl:flex-row gap-5 w-full min-h-[36rem] xl:h-[42rem]">
           {/* Input Panel */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Scissors className="w-3.5 h-3.5 text-slate-400" />
                 1. Input Messy Document Lines
-              </span>
-              <div className="flex gap-2">
-                <button
+              </span>} actions={<><div className="flex gap-2">
+                <Button type="button" variant="ghost" size="sm"
                   onClick={loadExample}
                   className="text-xs font-semibold text-primary hover:text-primary/90 hover:underline flex items-center gap-1 cursor-pointer select-none"
                 >
-                  <Sparkles className="w-3.5 h-3.5" /> Sample
-                </button>
+                  <Sparkles className="w-3.5 h-3.5" /> Try example
+                </Button>
                 {inputText && (
-                  <button
+                  <Button type="button" variant="ghost" size="sm"
                     onClick={clearAll}
                     className="text-xs font-semibold text-red-500 hover:text-red-700 hover:underline flex items-center gap-1 cursor-pointer select-none"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Clear
-                  </button>
+                  </Button>
                 )}
-              </div>
-            </div>
-            
-            <textarea aria-label="Your text"
+              </div></>}>
+
+            <Textarea aria-label="Your text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-transparent text-slate-800"
               placeholder="Paste text with erratic line spacing, tabs, or bullet lists..."
             />
-          </div>
+          </ToolPanel>
 
           {/* Clean Output Panel */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <List className="w-3.5 h-3.5 text-slate-400" />
                 2. Aligned Clean List Output
-              </span>
-              <Button
-                disabled={!outputText}
-                onClick={handleCopy}
-                size="sm"
-                className="h-8 gap-1 text-xs"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                {copied ? "Copied!" : "Copy result"}
-              </Button>
-            </div>
-            
-            <textarea aria-label="Result"
+              </span>} actions={<><CopyButton text={outputText} /></>}>
+
+            <Textarea aria-label="Result"
               readOnly
               value={outputText}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/20 text-slate-700 cursor-text"
               placeholder="Your left-aligned and bullet-cleaned output list will appear here..."
             />
-          </div>
+          </ToolPanel>
         </div>
       }
     />

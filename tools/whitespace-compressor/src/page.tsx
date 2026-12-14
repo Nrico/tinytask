@@ -1,24 +1,28 @@
 "use client"
+import { ToolPanel } from "@tinytask/ui/layouts/tool-panel";
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
+import { NativeSelect } from "@tinytask/ui/forms/native-select";
 
 import React, { useState, useEffect } from "react"
 import { Button } from "@tinytask/ui/buttons/button"
 import { Label } from "@tinytask/ui/forms/label"
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout"
 import { Card, CardContent } from "@tinytask/ui/cards/card"
-import { 
-  Clipboard, 
-  Check, 
-  Trash2, 
-  Sparkles, 
-  Scissors, 
-  Table, 
+import {
+  Clipboard,
+  Check,
+  Trash2,
+  Sparkles,
+  Scissors,
+  Table,
   Code,
   Eye,
   Info
 } from "lucide-react"
 
-const MOCK_MESSY_SPACES = `This   is a   sentence with  erratic duplicate   spaces.   
-There are trailing spaces on this line.      
+const MOCK_MESSY_SPACES = `This   is a   sentence with  erratic duplicate   spaces.
+There are trailing spaces on this line.
    And leading spaces on this one.
 
 There is a non-breaking space here: (hidden)
@@ -29,7 +33,7 @@ We also have zero-width characters:\u200B(here)\uFEFF(and here) that are invisib
 export default function WhitespaceCompressorPage() {
   const [inputText, setInputText] = useState(MOCK_MESSY_SPACES.trim())
   const [outputText, setOutputText] = useState("")
-  
+
   const [collapseSpaces, setCollapseSpaces] = useState(true)
   const [trimTrailing, setTrimTrailing] = useState(true)
   const [trimLeading, setTrimLeading] = useState(false)
@@ -39,10 +43,10 @@ export default function WhitespaceCompressorPage() {
   const [replaceNbsps, setReplaceNbsps] = useState(true)
   const [tabsToSpaces, setTabsToSpaces] = useState(false)
   const [tabSize, setTabSize] = useState(4)
-  
+
   const [activeTab, setActiveTab] = useState<"raw" | "visual">("raw")
-  const [copied, setCopied] = useState(false)
-  
+
+
   const [stats, setStats] = useState({
     initialChars: 0,
     finalChars: 0,
@@ -73,7 +77,7 @@ export default function WhitespaceCompressorPage() {
     // 1. Gather stats before cleaning
     const zeroWidthMatches = (inputText.match(/[\u200B-\u200D\uFEFF]/g) || []).length
     const nbspMatches = (inputText.match(/\u00A0/g) || []).length
-    
+
     // Simple estimation of duplicate space matches
     let duplicateSpaces = 0
     const spaceRegex = / {2,}/g
@@ -85,7 +89,7 @@ export default function WhitespaceCompressorPage() {
     let result = inputText
 
     // 2. Perform conversions in sequence
-    
+
     // Replace non-breaking spaces (nbsp -> standard space)
     if (replaceNbsps) {
       result = result.replace(/\u00A0/g, " ")
@@ -183,17 +187,7 @@ export default function WhitespaceCompressorPage() {
     setOutputText("")
   }
 
-  const handleCopy = async () => {
-    if (!outputText) return
-    try {
-      await navigator.clipboard.writeText(outputText)
-    } catch {
-      window.alert("Could not copy. Select the result and copy it manually.")
-      return
-    }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+
 
   return (
     <ToolLayout
@@ -204,7 +198,7 @@ export default function WhitespaceCompressorPage() {
           {/* Cleaning Toggles */}
           <div className="space-y-4">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Compression Settings</Label>
-            
+
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -275,7 +269,7 @@ export default function WhitespaceCompressorPage() {
           {/* Hidden Character Settings */}
           <div className="space-y-4 border-t pt-4">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Hidden & Special Characters</Label>
-            
+
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -319,7 +313,7 @@ export default function WhitespaceCompressorPage() {
               {tabsToSpaces && (
                 <div className="flex items-center gap-2 pl-7 mt-1.5">
                   <Label htmlFor="tabSize" className="text-[10px] text-slate-500">Tab Width:</Label>
-                  <select
+                  <NativeSelect
                     id="tabSize"
                     value={tabSize}
                     onChange={(e) => setTabSize(Number(e.target.value))}
@@ -328,7 +322,7 @@ export default function WhitespaceCompressorPage() {
                     <option value={2}>2 Spaces</option>
                     <option value={4}>4 Spaces</option>
                     <option value={8}>8 Spaces</option>
-                  </select>
+                  </NativeSelect>
                 </div>
               )}
             </div>
@@ -376,42 +370,36 @@ export default function WhitespaceCompressorPage() {
       previewContent={
         <div className="flex flex-col xl:flex-row gap-5 w-full min-h-[36rem] xl:h-[42rem]">
           {/* Input Panel */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Scissors className="w-3.5 h-3.5 text-slate-400" />
                 Your text
-              </span>
-              <div className="flex gap-2">
-                <button
+              </span>} actions={<><div className="flex gap-2">
+                <Button type="button" variant="ghost" size="sm"
                   onClick={loadExample}
                   className="text-xs font-semibold text-primary hover:text-primary/90 hover:underline flex items-center gap-1 cursor-pointer select-none"
                 >
-                  <Sparkles className="w-3.5 h-3.5" /> Sample
-                </button>
+                  <Sparkles className="w-3.5 h-3.5" /> Try example
+                </Button>
                 {inputText && (
-                  <button
+                  <Button type="button" variant="ghost" size="sm"
                     onClick={clearAll}
                     className="text-xs font-semibold text-red-500 hover:text-red-700 hover:underline flex items-center gap-1 cursor-pointer select-none"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Clear
-                  </button>
+                  </Button>
                 )}
-              </div>
-            </div>
-            
-            <textarea aria-label="Your text"
+              </div></>}>
+
+            <Textarea aria-label="Your text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-transparent text-slate-800"
               placeholder="Paste raw text or programming snippets to strip double-spaces, tabs, newlines, and hidden characters..."
             />
-          </div>
+          </ToolPanel>
 
           {/* Output Panel with Tab Control */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <div className="flex gap-1.5 bg-slate-200/60 p-0.5 rounded-lg border">
+          <ToolPanel title={<div className="flex gap-1.5 bg-slate-200/60 p-0.5 rounded-lg border">
                 <button
                   onClick={() => setActiveTab("raw")}
                   className={`px-3 py-1 text-xs font-semibold rounded-md flex items-center gap-1 cursor-pointer transition-colors ${
@@ -424,29 +412,18 @@ export default function WhitespaceCompressorPage() {
                   onClick={() => setActiveTab("visual")}
                   disabled={!outputText}
                   className={`px-3 py-1 text-xs font-semibold rounded-md flex items-center gap-1 cursor-pointer transition-colors ${
-                    activeTab === "visual" 
-                      ? "bg-white text-slate-800 shadow-2xs" 
+                    activeTab === "visual"
+                      ? "bg-white text-slate-800 shadow-2xs"
                       : "text-slate-500 hover:text-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" /> Show changes
                 </button>
-              </div>
+              </div>} actions={<><CopyButton text={outputText} /></>}>
 
-              <Button
-                disabled={!outputText}
-                onClick={handleCopy}
-                size="sm"
-                className="h-8 gap-1 text-xs"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                {copied ? "Copied!" : "Copy result"}
-              </Button>
-            </div>
-            
             <div className="flex-1 overflow-hidden relative">
               {activeTab === "raw" ? (
-                <textarea aria-label="Result"
+                <Textarea aria-label="Result"
                   readOnly
                   value={outputText}
                   className="w-full h-full p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/20 text-slate-700 cursor-text"
@@ -454,11 +431,11 @@ export default function WhitespaceCompressorPage() {
                 />
               ) : (
                 <div className="w-full h-full overflow-auto p-6 bg-slate-950/95">
-                  <pre 
+                  <pre
                     className="font-mono text-xs text-slate-300 whitespace-pre-wrap break-all leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: highlightWhitespace(outputText) }}
                   />
-                  
+
                   <div className="mt-4 flex flex-col gap-1.5 p-3 rounded-lg bg-slate-900 border border-slate-800/80 text-[10px] text-slate-400 font-semibold leading-relaxed">
                     <div className="flex items-center gap-1.5">
                       <Info className="w-3.5 h-3.5 text-primary/70" />
@@ -473,7 +450,7 @@ export default function WhitespaceCompressorPage() {
                 </div>
               )}
             </div>
-          </div>
+          </ToolPanel>
         </div>
       }
     />

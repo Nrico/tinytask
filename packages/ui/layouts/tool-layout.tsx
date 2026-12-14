@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useId, useState } from "react";
+import React, { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Share2, ShieldCheck } from "lucide-react";
 import { cn } from "@tinytask/utils";
+import { Button } from "../buttons/button";
 import { TOOL_GUIDES } from "./tool-catalog";
 
 export interface FAQItem {
@@ -37,9 +38,13 @@ export function ToolLayout({
   const guide =
     TOOL_GUIDES[(pathname || "").split("/").filter(Boolean).pop() || ""];
   const id = useId();
+  const inputInOptions = guide?.inputLocation === "options";
+  const editLabel = inputInOptions ? "Edit details" : "Options";
+  const resultLabel = guide?.workspaceLabel || "Input & result";
+  const resultSwitch = useRef<HTMLButtonElement>(null);
   const [shareStatus, setShareStatus] = useState("");
   const [mobilePanel, setMobilePanel] = useState<"settings" | "result">(
-    "result",
+    inputInOptions ? "settings" : "result",
   );
 
   async function handleShare() {
@@ -85,7 +90,8 @@ export function ToolLayout({
               onClick={handleShare}
               className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-card px-4 text-sm font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <Share2 className="h-4 w-4" aria-hidden="true" /> Copy tool link
+              <Share2 className="h-4 w-4" aria-hidden="true" />{" "}
+              <span className="sr-only sm:not-sr-only">Copy tool link</span>
             </button>
             <span
               role="status"
@@ -111,7 +117,7 @@ export function ToolLayout({
       </div>
 
       <div
-        className="mb-4 flex gap-2 lg:hidden print:hidden"
+        className="sticky top-14 z-30 -mx-4 mb-4 flex gap-2 border-y bg-background/95 px-4 py-3 shadow-sm backdrop-blur sm:-mx-6 sm:px-6 lg:hidden print:hidden"
         role="group"
         aria-label="Workspace view"
       >
@@ -127,10 +133,11 @@ export function ToolLayout({
               : "bg-card",
           )}
         >
-          Options
+          {editLabel}
         </button>
         <button
           type="button"
+          ref={resultSwitch}
           aria-pressed={mobilePanel === "result"}
           aria-controls={`${id}-result`}
           onClick={() => setMobilePanel("result")}
@@ -141,7 +148,7 @@ export function ToolLayout({
               : "bg-card",
           )}
         >
-          Workspace
+          {resultLabel}
         </button>
       </div>
 
@@ -160,13 +167,26 @@ export function ToolLayout({
           )}
         >
           <div className="border-b px-5 py-4">
-            <h2 className="text-base font-semibold">Options</h2>
+            <h2 className="text-base font-semibold">{editLabel}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Adjust the settings for your task.
             </p>
           </div>
           <div className="space-y-6 p-5">{sidebarContent}</div>
-          {actions && <div className="space-y-3 border-t p-5">{actions}</div>}
+          <div className="space-y-3 border-t p-5">
+            {actions}
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full lg:hidden"
+              onClick={() => {
+                setMobilePanel("result");
+                resultSwitch.current?.focus();
+              }}
+            >
+              View {resultLabel.toLowerCase()}
+            </Button>
+          </div>
           {faqs && faqs.length > 0 && (
             <div className="space-y-3 border-t p-5">
               <h3 className="font-semibold">Common questions</h3>
@@ -196,12 +216,12 @@ export function ToolLayout({
           aria-label="Workspace"
           className={cn(
             "tool-preview flex flex-col items-center min-w-0 rounded-xl border bg-muted/20 p-4 sm:p-5 print:block print:border-0 print:bg-white print:p-0",
-            mobilePanel !== "result" && "hidden lg:block",
+            mobilePanel !== "result" && "hidden lg:flex",
           )}
         >
           {previewContent}
           {actions && (
-            <div className="mt-5 border-t pt-4 lg:hidden print:hidden">
+            <div className="w-full space-y-3 mt-5 border-t pt-4 lg:hidden print:hidden">
               {actions}
             </div>
           )}

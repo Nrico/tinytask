@@ -2,6 +2,8 @@ export interface ToolGuide {
   title: string;
   description: string;
   steps: string[];
+  inputLocation?: "options" | "workspace";
+  workspaceLabel?: string;
 }
 
 export const TOOL_GUIDES: Record<string, ToolGuide> = {
@@ -14,6 +16,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Add items, quantities, prices, and any tax.",
       "Choose Print or save PDF, then select Save as PDF in the print dialog.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Preview",
   },
   "brochure-builder": {
     title: "Make a brochure",
@@ -24,6 +28,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Write the panels and add your images.",
       "Review both sides, then print. Test one sheet before printing a batch.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Preview",
   },
   "greeting-card": {
     title: "Make a greeting card",
@@ -34,6 +40,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Edit the cover and inside message.",
       "Review both sides, then print and fold a test copy.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Preview",
   },
   "name-tent": {
     title: "Make table name cards",
@@ -44,6 +52,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Choose the paper size and appearance.",
       "Print, cut if needed, and fold each card.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Preview",
   },
   "jar-label-generator": {
     title: "Make jar and product labels",
@@ -54,6 +64,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Choose colors and text size.",
       "Print a test page. This layout is not an Avery sheet template.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Preview",
   },
   "label-creator": {
     title: "Make sheet labels",
@@ -64,6 +76,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Add text or a QR code. Optionally import a spreadsheet for different labels.",
       "Review the sheet, then print at 100% scale on a test page.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Preview",
   },
   "sign-generator": {
     title: "Make a printable sign",
@@ -74,6 +88,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Write a short heading and message.",
       "Review the result, then print. Check any safety requirements before use.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Preview",
   },
   "excel-scrubber": {
     title: "Clean a spreadsheet",
@@ -113,6 +129,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Choose Markdown, JSON, or HTML.",
       "Review and copy the converted table.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Result",
   },
   "visual-style-purger": {
     title: "Remove text formatting",
@@ -190,6 +208,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Adjust the appearance while keeping strong contrast.",
       "Download the code and test it with a scanner before sharing.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Preview",
   },
   "pixel-pruner": {
     title: "Resize and compress an image",
@@ -210,6 +230,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Choose a layout and review the signature.",
       "Copy the signature into your email app settings and send yourself a test email.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Preview",
   },
   "signature-generator": {
     title: "Make a simple email signature",
@@ -220,6 +242,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Choose a layout and review the result.",
       "Copy the signature into your email app settings and send yourself a test email.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Preview",
   },
   "zone-zapper": {
     title: "Compare time zones",
@@ -230,6 +254,8 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       "Move the time slider for the first city.",
       "Compare local dates and times. Work hours are shown as 9 AM to 5 PM.",
     ],
+    inputLocation: "options",
+    workspaceLabel: "Result",
   },
   "team-taggler": {
     title: "Pick a name or make teams",

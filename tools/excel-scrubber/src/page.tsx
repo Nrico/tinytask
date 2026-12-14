@@ -1,4 +1,5 @@
 "use client"
+import { NativeSelect } from "@tinytask/ui/forms/native-select";
 
 import React, { useState } from 'react';
 import { FileUploader } from '@tinytask/ui/forms/file-uploader';
@@ -183,9 +184,9 @@ export default function ExcelScrubberPage() {
         const newData = data.map(row => {
             const val = row[selectedColumn];
             if (!val) return row;
-            
+
             let parsedDate: Date | null = null;
-            
+
             if (typeof val === 'number') {
                 if (val > 10000 && val < 60000) {
                     parsedDate = excelSerialToDate(val);
@@ -216,12 +217,12 @@ export default function ExcelScrubberPage() {
                     }
                 }
             }
-            
+
             if (parsedDate && !isNaN(parsedDate.getTime())) {
                 const yyyy = parsedDate.getFullYear();
                 const mm = String(parsedDate.getMonth() + 1).padStart(2, '0');
                 const dd = String(parsedDate.getDate()).padStart(2, '0');
-                
+
                 let formatted = `${yyyy}-${mm}-${dd}`;
                 if (dateFormat === 'MM/DD/YYYY') {
                     formatted = `${mm}/${dd}/${yyyy}`;
@@ -230,7 +231,7 @@ export default function ExcelScrubberPage() {
                 }
                 return { ...row, [selectedColumn]: formatted };
             }
-            
+
             return row;
         });
         setData(newData);
@@ -256,9 +257,9 @@ export default function ExcelScrubberPage() {
                 ) : (
                     <div className="space-y-6">
                         <ScrubberControls options={options} onChange={setOptions} />
-                        <Button 
-                            onClick={applyGlobalCleaners} 
-                            variant="secondary" 
+                        <Button
+                            onClick={applyGlobalCleaners}
+                            variant="secondary"
                             className="w-full bg-slate-100 hover:bg-slate-200 border-none text-slate-800"
                         >
                             Apply Cleaning Rules
@@ -268,7 +269,7 @@ export default function ExcelScrubberPage() {
                             <h3 className="font-semibold text-slate-800 text-sm">Advanced Column Cleaners</h3>
                             <div className="space-y-2">
                                 <Label htmlFor="column-select">Select Column</Label>
-                                <select
+                                <NativeSelect
                                     id="column-select"
                                     value={selectedColumn}
                                     onChange={e => setSelectedColumn(e.target.value)}
@@ -278,7 +279,7 @@ export default function ExcelScrubberPage() {
                                     {headers.map((h, i) => (
                                         <option key={i} value={h}>{h}</option>
                                     ))}
-                                </select>
+                                </NativeSelect>
                             </div>
 
                             {selectedColumn && (
@@ -374,7 +375,7 @@ export default function ExcelScrubberPage() {
                                         <div className="space-y-2 pt-1">
                                             <div className="space-y-1">
                                                 <Label htmlFor="date-format-select" className="text-xs">Date Output Format</Label>
-                                                <select
+                                                <NativeSelect
                                                     id="date-format-select"
                                                     value={dateFormat}
                                                     onChange={e => setDateFormat(e.target.value)}
@@ -383,7 +384,7 @@ export default function ExcelScrubberPage() {
                                                     <option value="YYYY-MM-DD">YYYY-MM-DD</option>
                                                     <option value="MM/DD/YYYY">MM/DD/YYYY</option>
                                                     <option value="DD-MM-YYYY">DD-MM-YYYY</option>
-                                                </select>
+                                                </NativeSelect>
                                             </div>
                                             <Button
                                                 onClick={applyDateNormalizer}
@@ -398,9 +399,9 @@ export default function ExcelScrubberPage() {
                             )}
                         </div>
 
-                        <Button 
-                            onClick={() => { setFile(null); setData([]); setHeaders([]); setSelectedColumn(''); }} 
-                            variant="outline" 
+                        <Button
+                            onClick={() => { setFile(null); setData([]); setHeaders([]); setSelectedColumn(''); }}
+                            variant="outline"
                             className="w-full text-xs py-1.5 h-auto text-slate-600 hover:text-slate-800"
                         >
                             Upload Different File
@@ -445,9 +446,9 @@ export default function ExcelScrubberPage() {
                                                 <div className="p-3 pr-8 font-semibold select-none flex justify-between items-center">
                                                     <span>{header}</span>
                                                     <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity bg-secondary rounded px-1 absolute right-1 top-1/2 -translate-y-1/2 shadow-sm">
-                                                        <button 
-                                                            onClick={() => moveColumn(header, 'left')} 
-                                                            disabled={idx === 0} 
+                                                        <button
+                                                            onClick={() => moveColumn(header, 'left')}
+                                                            disabled={idx === 0}
                                                             className="p-1 hover:text-primary disabled:opacity-30"
                                                         >
                                                             <MoveLeft className="w-3 h-3" />
@@ -478,9 +479,9 @@ export default function ExcelScrubberPage() {
                                                             </DropdownMenuContent>
                                                         </DropdownMenu>
 
-                                                        <button 
-                                                            onClick={() => moveColumn(header, 'right')} 
-                                                            disabled={idx === headers.length - 1} 
+                                                        <button
+                                                            onClick={() => moveColumn(header, 'right')}
+                                                            disabled={idx === headers.length - 1}
                                                             className="p-1 hover:text-primary disabled:opacity-30"
                                                         >
                                                             <MoveRight className="w-3 h-3" />

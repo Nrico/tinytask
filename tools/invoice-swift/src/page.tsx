@@ -1,4 +1,6 @@
 "use client"
+import { NativeSelect } from "@tinytask/ui/forms/native-select";
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import { formatCalendarDate, localDateInputValue } from "@tinytask/utils";
 import React, { useState, useEffect } from 'react';
@@ -33,7 +35,7 @@ export default function InvoiceSwiftPage() {
             if (activeBrandKit.name) {
                 setCompanyName(activeBrandKit.name);
             }
-            
+
             const detailsParts = [];
             if (activeBrandKit.address) detailsParts.push(activeBrandKit.address);
             if (activeBrandKit.phone) detailsParts.push(`Phone: ${activeBrandKit.phone}`);
@@ -42,7 +44,7 @@ export default function InvoiceSwiftPage() {
             if (detailsParts.length > 0) {
                 setCompanyDetails(detailsParts.join('\n'));
             }
-            
+
             if (activeBrandKit.disclaimer) {
                 setPaymentTerms(activeBrandKit.disclaimer);
             }
@@ -165,7 +167,7 @@ export default function InvoiceSwiftPage() {
                                 <div className="space-y-2">
                                     <Label htmlFor="company-name">My Company Details</Label>
                                     <Input id="company-name" value={companyName} onChange={e => setCompanyName(e.target.value)} placeholder="Company Name" className="mb-2" disabled={isBrandedSession} />
-                                    <textarea
+                                    <Textarea
                                         id="company-details"
                                         className="w-full min-h-[80px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                                         value={companyDetails}
@@ -177,7 +179,7 @@ export default function InvoiceSwiftPage() {
                                 <div className="space-y-2 border-t pt-4">
                                     <Label htmlFor="client-name">Client Details</Label>
                                     <Input id="client-name" value={clientName} onChange={e => setClientName(e.target.value)} placeholder="Client Name" className="mb-2" />
-                                    <textarea
+                                    <Textarea
                                         id="client-details"
                                         className="w-full min-h-[80px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                                         value={clientDetails}
@@ -194,7 +196,7 @@ export default function InvoiceSwiftPage() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="currency-select">Currency</Label>
-                                    <select
+                                    <NativeSelect
                                         id="currency-select"
                                         value={currency}
                                         onChange={e => setCurrency(e.target.value)}
@@ -205,7 +207,7 @@ export default function InvoiceSwiftPage() {
                                         <option value="£">GBP (£)</option>
                                         <option value="¥">JPY/CNY (¥)</option>
                                         <option value="₹">INR (₹)</option>
-                                    </select>
+                                    </NativeSelect>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="tax-rate">Tax Rate (%)</Label>
@@ -231,39 +233,39 @@ export default function InvoiceSwiftPage() {
                             <div className="space-y-3">
                                 {lineItems.map((item) => (
                                     <div key={item.id} className="p-3 border rounded-lg bg-card/100 space-y-3 relative group">
-                                        <button 
-                                            onClick={() => removeLineItem(item.id)} 
+                                        <button
+                                            onClick={() => removeLineItem(item.id)}
                                             className="absolute top-2 right-2 p-1 text-slate-400 hover:text-red-500 rounded-md hover:bg-slate-100 transition-colors"
                                             title="Delete item"
                                         >
                                             <Trash2 className="w-4 h-4" />
                                         </button>
                                         <div className="space-y-1.5 pr-6">
-                                            <Label className="text-xs font-semibold text-slate-600">Item Description</Label>
+                                            <Label className="text-xs font-semibold text-slate-600" htmlFor={`invoice-item-${item.id}-description`}>Item Description</Label>
                                             <Input
                                                 value={item.description}
                                                 onChange={e => updateLineItem(item.id, 'description', e.target.value)}
                                                 placeholder="e.g. Service Rendered"
-                                                className="bg-white text-xs h-9"
+                                                className="bg-white text-xs h-9" id={`invoice-item-${item.id}-description`}
                                             />
                                         </div>
                                         <div className="grid grid-cols-2 gap-3">
                                             <div className="space-y-1.5">
-                                                <Label className="text-xs font-semibold text-slate-600">Qty</Label>
+                                                <Label className="text-xs font-semibold text-slate-600" htmlFor={`invoice-item-${item.id}-quantity`}>Qty</Label>
                                                 <Input
                                                     type="number"
                                                     value={item.quantity}
                                                     onChange={e => updateLineItem(item.id, 'quantity', Number(e.target.value))}
-                                                    className="bg-white text-xs h-9"
+                                                    className="bg-white text-xs h-9" id={`invoice-item-${item.id}-quantity`}
                                                 />
                                             </div>
                                             <div className="space-y-1.5">
-                                                <Label className="text-xs font-semibold text-slate-600">Rate</Label>
+                                                <Label className="text-xs font-semibold text-slate-600" htmlFor={`invoice-item-${item.id}-rate`}>Rate</Label>
                                                 <Input
                                                     type="number"
                                                     value={item.rate}
                                                     onChange={e => updateLineItem(item.id, 'rate', Number(e.target.value))}
-                                                    className="bg-white text-xs h-9"
+                                                    className="bg-white text-xs h-9" id={`invoice-item-${item.id}-rate`}
                                                 />
                                             </div>
                                         </div>
@@ -275,7 +277,7 @@ export default function InvoiceSwiftPage() {
                         {/* Payment Terms */}
                         <div className="space-y-2 border-t pt-4">
                             <Label htmlFor="payment-terms">Payment Terms / Notes</Label>
-                            <textarea
+                            <Textarea
                                 id="payment-terms"
                                 className="w-full min-h-[80px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                                 value={paymentTerms}
@@ -377,9 +379,9 @@ export default function InvoiceSwiftPage() {
                     </div>
                 }
                 actions={
-                    <Button 
-                        onClick={handlePrint} 
-                        className="w-full gap-2 text-white" 
+                    <Button
+                        onClick={handlePrint}
+                        className="w-full gap-2 text-white"
                         style={{ backgroundColor: isBrandedSession ? 'var(--primary)' : undefined }}
                         size="lg"
                     >

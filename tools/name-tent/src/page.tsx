@@ -1,4 +1,6 @@
 "use client"
+import { NativeSelect } from "@tinytask/ui/forms/native-select";
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from "@tinytask/ui/buttons/button";
@@ -77,14 +79,14 @@ export default function NameTentPage() {
 
     const handleFitSheet = () => {
         if (!viewportSize.width || !viewportSize.height) return;
-        
+
         // Single A4 sheet width and height (at 96 DPI: 297mm -> ~1122px, 210mm -> ~794px)
         const canvasWidth = 1122;
         const canvasHeight = 794;
-        
+
         const fitWidthScale = (viewportSize.width - 48) / canvasWidth;
         const fitHeightScale = (viewportSize.height - 48) / canvasHeight;
-        
+
         const newZoom = Math.max(15, Math.min(200, Math.floor(Math.min(fitWidthScale, fitHeightScale) * 100)));
         setZoom(newZoom);
         setPan({ x: 0, y: 0 });
@@ -201,7 +203,7 @@ export default function NameTentPage() {
                     <div className="space-y-6">
                         <div className="space-y-2">
                             <Label htmlFor="names-list">Names List</Label>
-                            <textarea
+                            <Textarea
                                 id="names-list"
                                 value={namesInput}
                                 onChange={(e) => setNamesInput(e.target.value)}
@@ -298,7 +300,7 @@ export default function NameTentPage() {
                             {logo && (
                                 <div className="space-y-2">
                                     <Label htmlFor="logo-position">Logo Placement</Label>
-                                    <select
+                                    <NativeSelect
                                         id="logo-position"
                                         value={logoPosition}
                                         onChange={(e) => setLogoPosition(e.target.value as any)}
@@ -307,7 +309,7 @@ export default function NameTentPage() {
                                         <option value="none">Do Not Show</option>
                                         <option value="top">Above Attendee Name</option>
                                         <option value="bottom">Below Attendee Name</option>
-                                    </select>
+                                    </NativeSelect>
                                 </div>
                             )}
                         </div>
@@ -329,7 +331,7 @@ export default function NameTentPage() {
 
                             {differentBackText && (
                                 <div className="space-y-2">
-                                    <textarea
+                                    <Textarea
                                         id="back-text-content"
                                         value={backText}
                                         onChange={(e) => setBackText(e.target.value)}
@@ -397,7 +399,7 @@ export default function NameTentPage() {
                         </div>
 
                         {/* Viewport Frame */}
-                        <div 
+                        <div
                             ref={viewportRef}
                             className="flex-1 w-full border border-border bg-card rounded-xl relative overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing shadow-inner"
                             onMouseDown={handleMouseDown}
@@ -409,7 +411,7 @@ export default function NameTentPage() {
                             onTouchEnd={handleTouchEnd}
                         >
                             {/* Inner Transformed Content Box */}
-                            <div 
+                            <div
                                 id="printable-area"
                                 className="flex flex-col gap-6 items-center flex-shrink-0"
                                 style={{
@@ -425,7 +427,7 @@ export default function NameTentPage() {
                                         <div
                                             key={index}
                                             className="bg-white shadow-lg print:shadow-none w-[297mm] h-[210mm] print:w-screen print:h-screen flex-shrink-0 flex flex-col overflow-hidden relative page-break rounded-xl border border-border"
-                                            style={{ 
+                                            style={{
                                                 backgroundColor: bgColor
                                             }}
                                         >
@@ -434,9 +436,9 @@ export default function NameTentPage() {
                                                 {logo && logoPosition === 'top' && (
                                                     <img src={logo} alt="Logo" className="max-h-10 w-auto object-contain mb-4 flex-shrink-0" />
                                                 )}
-                                                
+
                                                 {differentBackText ? (
-                                                    <div 
+                                                    <div
                                                         className="w-full flex-1 flex flex-col justify-center px-12 text-left"
                                                         style={{
                                                             fontFamily: fontFamily,
@@ -466,9 +468,9 @@ export default function NameTentPage() {
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <h1 
-                                                        className="font-bold text-center leading-tight" 
-                                                        style={{ 
+                                                    <h1
+                                                        className="font-bold text-center leading-tight"
+                                                        style={{
                                                             fontSize: `${fontSize}px`,
                                                             fontFamily: fontFamily,
                                                             color: textColor
@@ -488,9 +490,9 @@ export default function NameTentPage() {
                                                 {logo && logoPosition === 'top' && (
                                                     <img src={logo} alt="Logo" className="max-h-10 w-auto object-contain mb-4 flex-shrink-0" />
                                                 )}
-                                                <h1 
-                                                    className="font-bold text-center leading-tight" 
-                                                    style={{ 
+                                                <h1
+                                                    className="font-bold text-center leading-tight"
+                                                    style={{
                                                         fontSize: `${fontSize}px`,
                                                         fontFamily: fontFamily,
                                                         color: textColor

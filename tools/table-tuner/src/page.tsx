@@ -1,4 +1,6 @@
 "use client"
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import React, { useState, useEffect } from 'react';
 import { Button } from "@tinytask/ui/buttons/button";
@@ -11,7 +13,7 @@ export default function TableTunerPage() {
     const [input, setInput] = useState('Name\tRole\tLocation\nJohn\tDev\tNY\nJane\tDesign\tCA');
     const [output, setOutput] = useState('');
     const [format, setFormat] = useState('markdown'); // markdown, html, json, csv, ascii
-    const [copied, setCopied] = useState(false);
+
 
     useEffect(() => {
         // PARSING
@@ -77,12 +79,7 @@ export default function TableTunerPage() {
 
     }, [input, format]);
 
-    const handleCopy = async () => {
-        try { await navigator.clipboard.writeText(output); }
-        catch { window.alert("Could not copy. Select the result and copy it manually."); return; }
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    };
+
 
     return (
         <ToolLayout
@@ -91,12 +88,12 @@ export default function TableTunerPage() {
             sidebarContent={
                 <div className="space-y-6">
                     <div className="space-y-2">
-                        <Label>Input Data</Label>
-                        <textarea
+                        <Label htmlFor="table-input">Input Data</Label>
+                        <Textarea
                             className="w-full p-3 border rounded-md focus:ring-2 focus:ring-teal-500 outline-none h-48 font-mono text-xs resize-none bg-background text-foreground"
                             placeholder="Paste from Excel (tab separated) or CSV..."
                             value={input}
-                            onChange={(e) => setInput(e.target.value)}
+                            onChange={(e) => setInput(e.target.value)} id="table-input"
                         />
                         <p className="text-xs text-muted-foreground">Supports tab-separated (Excel) and CSV.</p>
                     </div>
@@ -126,15 +123,7 @@ export default function TableTunerPage() {
                 <div className="bg-background rounded-xl shadow-sm border flex flex-col h-full w-full max-w-4xl overflow-hidden min-h-[400px]">
                     <div className="p-4 border-b flex justify-between items-center bg-secondary/10">
                         <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Result Preview</span>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleCopy}
-                            className="gap-2 text-teal-600 hover:text-teal-700 hover:bg-teal-50"
-                        >
-                            {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                            {copied ? 'COPIED' : 'COPY CODE'}
-                        </Button>
+                        <CopyButton text={output} />
                     </div>
                     <pre className="flex-1 p-6 font-mono text-sm overflow-auto text-foreground whitespace-pre leading-relaxed">
                         {output}

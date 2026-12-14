@@ -1,18 +1,22 @@
 "use client"
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
+import { NativeSelect } from "@tinytask/ui/forms/native-select";
+import { Input } from "@tinytask/ui/forms/input";
 
 import React, { useState, useEffect } from "react"
 import { Button } from "@tinytask/ui/buttons/button"
 import { Label } from "@tinytask/ui/forms/label"
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout"
 import { Card, CardContent } from "@tinytask/ui/cards/card"
-import { 
-  Clipboard, 
-  Check, 
-  Sparkles, 
-  User, 
-  Briefcase, 
-  Phone, 
-  Globe, 
+import {
+  Clipboard,
+  Check,
+  Sparkles,
+  User,
+  Briefcase,
+  Phone,
+  Globe,
   Palette,
   Link,
   Code,
@@ -32,7 +36,7 @@ export default function SignatureGeneratorPage() {
   const [phone, setPhone] = useState("+1 (555) 019-2834")
   const [mobile, setMobile] = useState("+1 (555) 019-5839")
   const [website, setWebsite] = useState("https://tinytask.com")
-  
+
   // Customization States
   const [logoUrl, setLogoUrl] = useState("https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150&q=80")
   const [avatarShape, setAvatarShape] = useState<AvatarShape>("circle")
@@ -49,8 +53,8 @@ export default function SignatureGeneratorPage() {
 
   // Output States
   const [htmlCode, setHtmlCode] = useState("")
-  const [copiedCode, setCopiedCode] = useState(false)
-  const [copiedRich, setCopiedRich] = useState(false)
+
+
   const [toastMessage, setToastMessage] = useState("")
 
   const getBorderRadius = (): string => {
@@ -134,11 +138,11 @@ export default function SignatureGeneratorPage() {
     <td valign="top">
       <div style="font-size: 16px; font-weight: bold; color: ${primaryColor}; font-family: ${fontFamily};">${name}</div>
       <div style="font-size: 12px; color: #666666; font-weight: bold; margin-bottom: 6px; font-family: ${fontFamily};">${title}${department ? ` | ${department}` : ""}${company ? ` at ${company}` : ""}</div>
-      
+
       <table cellpadding="0" cellspacing="0" border="0" style="margin-top: 4px;">
         ${contactRows}
       </table>
-      
+
       ${socialLinksRow}
     </td>
   </tr>
@@ -152,11 +156,11 @@ export default function SignatureGeneratorPage() {
     <td valign="top" style="border-top: 2px solid ${primaryColor}; padding-top: 8px;">
       <div style="font-size: 16px; font-weight: bold; color: ${primaryColor}; font-family: ${fontFamily};">${name}</div>
       <div style="font-size: 12px; color: #666666; font-weight: bold; margin-bottom: 8px; font-family: ${fontFamily};">${title}${department ? ` - ${department}` : ""}${company ? ` (${company})` : ""}</div>
-      
+
       <table cellpadding="0" cellspacing="0" border="0" style="margin-top: 4px;">
         ${contactRows}
       </table>
-      
+
       ${socialLinksRow}
     </td>
   </tr>
@@ -171,43 +175,10 @@ export default function SignatureGeneratorPage() {
   }, [name, title, department, company, email, phone, mobile, website, logoUrl, avatarShape, primaryColor, secondaryColor, textColor, fontFamily, template, linkedin, twitter, github])
 
   // Copy raw HTML source to clipboard
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText(htmlCode)
-    setCopiedCode(true)
-    setToastMessage("HTML source code copied!")
-    setTimeout(() => {
-      setCopiedCode(false)
-      setToastMessage("")
-    }, 2500)
-  }
+
 
   // Copy HTML rendering to clipboard as text/html for direct pasting
-  const handleCopyRichText = async () => {
-    try {
-      const plainText = `${name}\n${title}${department ? ` | ${department}` : ""}\n${phone ? `O: ${phone}\n` : ""}${mobile ? `M: ${mobile}\n` : ""}${email ? `E: ${email}\n` : ""}${website ? `W: ${website}` : ""}`
-      
-      const htmlBlob = new Blob([htmlCode], { type: "text/html" })
-      const plainBlob = new Blob([plainText], { type: "text/plain" })
-      
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          "text/html": htmlBlob,
-          "text/plain": plainBlob
-        })
-      ])
-      
-      setCopiedRich(true)
-      setToastMessage("Rich signature copied! Paste directly into your email client settings.")
-      setTimeout(() => {
-        setCopiedRich(false)
-        setToastMessage("")
-      }, 3500)
-    } catch (err) {
-      console.error(err)
-      setToastMessage("Rich copy failed, copying raw HTML instead.")
-      handleCopyCode()
-    }
-  }
+
 
   const loadExample = () => {
     setName("Jane Doe")
@@ -250,7 +221,7 @@ export default function SignatureGeneratorPage() {
           {/* Quick templates / styling */}
           <div className="space-y-3">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Design Presets</Label>
-            
+
             <div className="flex gap-2">
               <Button
                 variant={template === "horizontal" ? "default" : "outline"}
@@ -292,11 +263,11 @@ export default function SignatureGeneratorPage() {
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <User className="w-3.5 h-3.5 text-slate-400" /> Professional Details
             </Label>
-            
+
             <div className="space-y-2">
               <div>
                 <Label htmlFor="name" className="text-[10px] text-slate-500">Full Name</Label>
-                <input
+                <Input
                   type="text"
                   id="name"
                   value={name}
@@ -308,7 +279,7 @@ export default function SignatureGeneratorPage() {
 
               <div>
                 <Label htmlFor="title" className="text-[10px] text-slate-500">Job Title</Label>
-                <input
+                <Input
                   type="text"
                   id="title"
                   value={title}
@@ -320,7 +291,7 @@ export default function SignatureGeneratorPage() {
 
               <div>
                 <Label htmlFor="dept" className="text-[10px] text-slate-500">Department</Label>
-                <input
+                <Input
                   type="text"
                   id="dept"
                   value={department}
@@ -332,7 +303,7 @@ export default function SignatureGeneratorPage() {
 
               <div>
                 <Label htmlFor="comp" className="text-[10px] text-slate-500">Company Name</Label>
-                <input
+                <Input
                   type="text"
                   id="comp"
                   value={company}
@@ -349,11 +320,11 @@ export default function SignatureGeneratorPage() {
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <Phone className="w-3.5 h-3.5 text-slate-400" /> Contact Info
             </Label>
-            
+
             <div className="space-y-2">
               <div>
                 <Label htmlFor="email" className="text-[10px] text-slate-500">Email Address</Label>
-                <input
+                <Input
                   type="email"
                   id="email"
                   value={email}
@@ -365,7 +336,7 @@ export default function SignatureGeneratorPage() {
 
               <div>
                 <Label htmlFor="phone" className="text-[10px] text-slate-500">Office Phone</Label>
-                <input
+                <Input
                   type="text"
                   id="phone"
                   value={phone}
@@ -377,7 +348,7 @@ export default function SignatureGeneratorPage() {
 
               <div>
                 <Label htmlFor="mobile" className="text-[10px] text-slate-500">Mobile Phone</Label>
-                <input
+                <Input
                   type="text"
                   id="mobile"
                   value={mobile}
@@ -389,7 +360,7 @@ export default function SignatureGeneratorPage() {
 
               <div>
                 <Label htmlFor="web" className="text-[10px] text-slate-500">Website URL</Label>
-                <input
+                <Input
                   type="text"
                   id="web"
                   value={website}
@@ -406,11 +377,11 @@ export default function SignatureGeneratorPage() {
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <Link className="w-3.5 h-3.5 text-slate-400" /> Social Links
             </Label>
-            
+
             <div className="space-y-2">
               <div>
                 <Label htmlFor="linkedin" className="text-[10px] text-slate-500">LinkedIn URL</Label>
-                <input
+                <Input
                   type="text"
                   id="linkedin"
                   value={linkedin}
@@ -422,7 +393,7 @@ export default function SignatureGeneratorPage() {
 
               <div>
                 <Label htmlFor="twitter" className="text-[10px] text-slate-500">Twitter/X URL</Label>
-                <input
+                <Input
                   type="text"
                   id="twitter"
                   value={twitter}
@@ -434,7 +405,7 @@ export default function SignatureGeneratorPage() {
 
               <div>
                 <Label htmlFor="github" className="text-[10px] text-slate-500">GitHub URL</Label>
-                <input
+                <Input
                   type="text"
                   id="github"
                   value={github}
@@ -451,11 +422,11 @@ export default function SignatureGeneratorPage() {
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <Palette className="w-3.5 h-3.5 text-slate-400" /> Visual Theme
             </Label>
-            
+
             <div className="space-y-2.5">
               <div>
                 <Label htmlFor="logo" className="text-[10px] text-slate-500">Avatar / Logo Image URL</Label>
-                <input
+                <Input
                   type="text"
                   id="logo"
                   value={logoUrl}
@@ -538,7 +509,7 @@ export default function SignatureGeneratorPage() {
 
               <div>
                 <Label htmlFor="font" className="text-[10px] text-slate-500">Typography Font</Label>
-                <select
+                <NativeSelect
                   id="font"
                   value={fontFamily}
                   onChange={(e) => setFontFamily(e.target.value)}
@@ -550,7 +521,7 @@ export default function SignatureGeneratorPage() {
                   <option value="Georgia, serif">Georgia</option>
                   <option value="'Times New Roman', serif">Times New Roman</option>
                   <option value="'Courier New', monospace">Courier New (Mono)</option>
-                </select>
+                </NativeSelect>
               </div>
             </div>
           </div>
@@ -560,24 +531,17 @@ export default function SignatureGeneratorPage() {
         <div className="flex flex-col gap-6 w-full h-[calc(100vh-140px)] min-h-[450px]">
           {/* Live Preview Pane */}
           <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
+            <div className="tool-panel-toolbar p-4 border-b bg-card flex flex-wrap gap-3 items-center justify-between shrink-0">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-slate-400" />
                 Live Outlook Signature Preview
               </span>
-              <Button
-                onClick={handleCopyRichText}
-                size="sm"
-                className="h-8 gap-1.5 text-xs bg-primary hover:bg-primary/90 text-white"
-              >
-                {copiedRich ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedRich ? "Copied Rich!" : "Copy Rich Signature"}
-              </Button>
+              <CopyButton text={[name, title, department, company, phone, mobile, email, website].filter(Boolean).join("\n")} html={htmlCode} label="Copy signature" />
             </div>
-            
+
             <div className="flex-1 flex items-center justify-center p-8 bg-slate-50/40 overflow-auto border-b">
               {/* This inner container mimics the target layout sandbox */}
-              <div 
+              <div
                 className="p-6 bg-white border border-slate-200/60 rounded-xl shadow-2xs min-w-[280px]"
                 dangerouslySetInnerHTML={{ __html: htmlCode }}
               />
@@ -591,23 +555,15 @@ export default function SignatureGeneratorPage() {
 
           {/* HTML Raw Code Export Pane */}
           <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
+            <div className="tool-panel-toolbar p-4 border-b bg-card flex flex-wrap gap-3 items-center justify-between shrink-0">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Code className="w-3.5 h-3.5 text-slate-400" />
                 Clean HTML Source Code (Strict Tables & Inline Styles)
               </span>
-              <Button
-                onClick={handleCopyCode}
-                size="sm"
-                variant="outline"
-                className="h-8 gap-1.5 text-xs"
-              >
-                {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                {copiedCode ? "Copied Source!" : "Copy Source Code"}
-              </Button>
+              <CopyButton text={htmlCode} label="Copy HTML" variant="outline" />
             </div>
-            
-            <textarea
+
+            <Textarea aria-label="HTML source"
               readOnly
               value={htmlCode}
               className="flex-1 p-6 resize-none font-mono text-xs border-0 focus:outline-none focus:ring-0 bg-slate-900 text-slate-400 select-all cursor-text leading-relaxed"

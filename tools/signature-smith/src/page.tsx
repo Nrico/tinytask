@@ -1,4 +1,6 @@
 "use client"
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@tinytask/ui/buttons/button';
@@ -23,7 +25,7 @@ export default function SignatureSmithPage() {
     const [address, setAddress] = useState('123 Business Rd, Tech City');
     const [color, setColor] = useState('#ec4899'); // Pink-500
     const [template, setTemplate] = useState('sidebar'); // simple, sidebar, card
-    const [copied, setCopied] = useState(false);
+
 
     // Social Profiles & Preview Tab State
     const [linkedin, setLinkedin] = useState('');
@@ -32,7 +34,7 @@ export default function SignatureSmithPage() {
     const [facebook, setFacebook] = useState('');
     const [previewMode, setPreviewMode] = useState<'preview' | 'html'>('preview');
     const [htmlCode, setHtmlCode] = useState('');
-    const [copiedHtml, setCopiedHtml] = useState(false);
+
 
     // Override with Brand defaults if branded session
     useEffect(() => {
@@ -75,36 +77,9 @@ export default function SignatureSmithPage() {
 
     const activeImage = avatarType === 'url' ? avatarUrl : avatarBase64;
 
-    const handleCopyHtml = () => {
-        navigator.clipboard.writeText(htmlCode);
-        setCopiedHtml(true);
-        setTimeout(() => setCopiedHtml(false), 2000);
-    };
 
-    const handleCopy = () => {
-        if (!previewRef.current) return;
 
-        // Select the content
-        const range = document.createRange();
-        range.selectNode(previewRef.current);
-        const selection = window.getSelection();
-        if (selection) {
-            selection.removeAllRanges();
-            selection.addRange(range);
 
-            try {
-                // Execute copy command
-                document.execCommand('copy');
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-            } catch (err) {
-                console.error('Failed to copy', err);
-            }
-
-            // Clear selection
-            selection.removeAllRanges();
-        }
-    };
 
     const handleLocalImage = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -143,10 +118,10 @@ export default function SignatureSmithPage() {
                         <tr>
                             {activeImage && (
                                 <td style={{ paddingRight: '16px', verticalAlign: 'top' }}>
-                                    <img 
-                                        src={activeImage} 
-                                        alt={name} 
-                                        style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: 'cover', display: 'block' }} 
+                                    <img
+                                        src={activeImage}
+                                        alt={name}
+                                        style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: 'cover', display: 'block' }}
                                     />
                                 </td>
                             )}
@@ -210,10 +185,10 @@ export default function SignatureSmithPage() {
                         <tr>
                             {activeImage && (
                                 <td style={{ paddingRight: '16px', verticalAlign: 'middle' }}>
-                                    <img 
-                                        src={activeImage} 
-                                        alt={name} 
-                                        style={{ width: '70px', height: '70px', borderRadius: '50%', objectFit: 'cover', display: 'block' }} 
+                                    <img
+                                        src={activeImage}
+                                        alt={name}
+                                        style={{ width: '70px', height: '70px', borderRadius: '50%', objectFit: 'cover', display: 'block' }}
                                     />
                                 </td>
                             )}
@@ -274,10 +249,10 @@ export default function SignatureSmithPage() {
                         <tr>
                             {activeImage && (
                                 <td style={{ padding: '20px', paddingRight: '0px', verticalAlign: 'top', width: '84px' }}>
-                                    <img 
-                                        src={activeImage} 
-                                        alt={name} 
-                                        style={{ width: '64px', height: '64px', borderRadius: '8px', objectFit: 'cover', display: 'block' }} 
+                                    <img
+                                        src={activeImage}
+                                        alt={name}
+                                        style={{ width: '64px', height: '64px', borderRadius: '8px', objectFit: 'cover', display: 'block' }}
                                     />
                                 </td>
                             )}
@@ -351,7 +326,7 @@ export default function SignatureSmithPage() {
                         <h3 className="font-semibold text-slate-800 text-sm flex items-center gap-1.5">
                             <ImageIcon className="w-4 h-4 text-primary" /> Profile Image / Avatar
                         </h3>
-                        
+
                         {isBrandedSession ? (
                             <div className="text-xs text-slate-500 italic p-3 bg-slate-50 border rounded-lg flex items-center gap-4">
                                 {activeBrandKit?.logos?.primary ? (
@@ -383,10 +358,10 @@ export default function SignatureSmithPage() {
                                 {avatarType === 'url' ? (
                                     <div className="space-y-2">
                                         <Label htmlFor="avatar-url">Public Image URL</Label>
-                                        <Input 
+                                        <Input
                                             id="avatar-url"
-                                            value={avatarUrl} 
-                                            onChange={e => setAvatarUrl(e.target.value)} 
+                                            value={avatarUrl}
+                                            onChange={e => setAvatarUrl(e.target.value)}
                                             placeholder="e.g. https://mywebsite.com/photo.png"
                                             className="text-xs"
                                         />
@@ -573,24 +548,14 @@ export default function SignatureSmithPage() {
                             </CardContent>
                         </Card>
 
-                        <Button size="lg" className="w-full" onClick={handleCopy}>
-                            {copied ? (
-                                <>
-                                    <Check className="w-4 h-4 mr-2" /> Copied to Clipboard!
-                                </>
-                            ) : (
-                                <>
-                                    <Copy className="w-4 h-4 mr-2" /> Copy Signature
-                                </>
-                            )}
-                        </Button>
+                        <CopyButton text={[name, title, company, phone, email, website, address].filter(Boolean).join("\n")} html={htmlCode} label="Copy signature" size="lg" className="w-full" />
                     </div>
 
                     {/* HTML Code View */}
                     <div className="w-full space-y-4" style={{ display: previewMode === 'html' ? 'block' : 'none' }}>
                         <Card className="bg-slate-50 border-2 border-dashed w-full">
                             <CardContent className="p-4">
-                                <textarea
+                                <Textarea aria-label="HTML source"
                                     readOnly
                                     value={htmlCode}
                                     className="w-full h-[280px] p-3 text-xs font-mono bg-slate-900 text-slate-100 rounded-md border border-slate-800 focus:outline-none"
@@ -599,17 +564,7 @@ export default function SignatureSmithPage() {
                             </CardContent>
                         </Card>
 
-                        <Button size="lg" className="w-full" onClick={handleCopyHtml}>
-                            {copiedHtml ? (
-                                <>
-                                    <Check className="w-4 h-4 mr-2" /> Copied HTML!
-                                </>
-                            ) : (
-                                <>
-                                    <Copy className="w-4 h-4 mr-2" /> Copy HTML Code
-                                </>
-                            )}
-                        </Button>
+                        <CopyButton text={htmlCode} label="Copy HTML" size="lg" className="w-full" />
                     </div>
 
                     <p className="text-center text-xs text-muted-foreground leading-relaxed max-w-md">

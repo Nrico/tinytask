@@ -1,18 +1,21 @@
 "use client"
+import { ToolPanel } from "@tinytask/ui/layouts/tool-panel";
+import { CopyButton } from "@tinytask/ui/buttons/copy-button";
+import { Textarea } from "@tinytask/ui/forms/textarea";
 
 import React, { useState, useEffect, useRef } from "react"
 import { Button } from "@tinytask/ui/buttons/button"
 import { Card, CardContent } from "@tinytask/ui/cards/card"
 import { Label } from "@tinytask/ui/forms/label"
 import { ToolLayout } from "@tinytask/ui/layouts/tool-layout"
-import { 
-  Clipboard, 
-  Check, 
-  Trash2, 
-  Sparkles, 
-  AlignLeft, 
-  FileCode, 
-  Scissors, 
+import {
+  Clipboard,
+  Check,
+  Trash2,
+  Sparkles,
+  AlignLeft,
+  FileCode,
+  Scissors,
   FileText,
   Copy
 } from "lucide-react"
@@ -30,11 +33,11 @@ export default function VisualStylePurgerPage() {
   const [inputText, setInputText] = useState(INITIAL_TEXT)
   const [inputHtml, setInputHtml] = useState(INITIAL_HTML)
   const [outputText, setOutputText] = useState("")
-  
+
   const [purgeMode, setPurgeMode] = useState<PurgeMode>("structure")
   const [stripZeroWidth, setStripZeroWidth] = useState(true)
   const [trimSpacing, setTrimSpacing] = useState(true)
-  
+
   const [copied, setCopied] = useState(false)
   const [toastMessage, setToastMessage] = useState("")
   const [pasteStats, setPasteStats] = useState({
@@ -50,25 +53,25 @@ export default function VisualStylePurgerPage() {
   const sanitizeHtml = (htmlString: string, mode: PurgeMode, stripZW: boolean, collapseNewlines: boolean): string => {
     const parser = new DOMParser()
     const doc = parser.parseFromString(htmlString, "text/html")
-    
+
     const cleanNode = (node: Node): string => {
       if (node.nodeType === Node.TEXT_NODE) {
         return node.textContent || ""
       }
-      
+
       if (node.nodeType !== Node.ELEMENT_NODE) {
         return ""
       }
-      
+
       const el = node as HTMLElement
       const tagName = el.tagName.toUpperCase()
-      
+
       // Recursively process children
       let childrenHtml = ""
       el.childNodes.forEach(child => {
         childrenHtml += cleanNode(child)
       })
-      
+
       // PLAIN TEXT MODE: Convert structural elements to formatting-free returns
       if (mode === "plain") {
         if (["P", "DIV", "TR", "H1", "H2", "H3", "H4", "H5", "H6"].includes(tagName)) {
@@ -82,47 +85,47 @@ export default function VisualStylePurgerPage() {
         }
         return childrenHtml
       }
-      
+
       // STRUCTURE MODE: Keep basic HTML tags but discard all attributes/styling
       const allowedTags = [
-        "B", "STRONG", "I", "EM", "U", "S", "DEL", 
-        "P", "BR", "UL", "OL", "LI", 
-        "H1", "H2", "H3", "H4", "H5", "H6", 
+        "B", "STRONG", "I", "EM", "U", "S", "DEL",
+        "P", "BR", "UL", "OL", "LI",
+        "H1", "H2", "H3", "H4", "H5", "H6",
         "TABLE", "THEAD", "TBODY", "TR", "TD", "TH"
       ]
-      
+
       if (allowedTags.includes(tagName)) {
         if (tagName === "BR") {
           return "<br />"
         }
         return `<${tagName.toLowerCase()}>${childrenHtml}</${tagName.toLowerCase()}>`
       }
-      
+
       // If block level tag is stripped, append newline to prevent text smash
       if (["DIV", "SECTION", "ARTICLE", "MAIN", "P"].includes(tagName)) {
         return childrenHtml + "\n"
       }
-      
+
       return childrenHtml
     }
-    
+
     let cleaned = ""
     doc.body.childNodes.forEach(node => {
       cleaned += cleanNode(node)
     })
-    
+
     // Apply filters
     if (stripZW) {
       cleaned = cleaned.replace(/\u200B/g, "") // strip zero-width spaces
     }
-    
+
     if (mode === "plain") {
       if (collapseNewlines) {
         cleaned = cleaned.replace(/\r?\n{3,}/g, "\n\n")
       }
       return cleaned.trim()
     }
-    
+
     // For HTML mode, clean up empty paragraphs and normalize spaces
     cleaned = cleaned.replace(/<p><\/p>/g, "").trim()
     return cleaned
@@ -132,7 +135,7 @@ export default function VisualStylePurgerPage() {
   const htmlToMarkdown = (htmlString: string, stripZW: boolean, collapseNewlines: boolean): string => {
     const parser = new DOMParser()
     const doc = parser.parseFromString(htmlString, "text/html")
-    
+
     const convertNode = (node: Node): string => {
       if (node.nodeType === Node.TEXT_NODE) {
         return node.textContent || ""
@@ -140,15 +143,15 @@ export default function VisualStylePurgerPage() {
       if (node.nodeType !== Node.ELEMENT_NODE) {
         return ""
       }
-      
+
       const el = node as HTMLElement
       const tagName = el.tagName.toUpperCase()
-      
+
       let children = ""
       el.childNodes.forEach(child => {
         children += convertNode(child)
       })
-      
+
       switch (tagName) {
         case "B":
         case "STRONG":
@@ -197,20 +200,20 @@ export default function VisualStylePurgerPage() {
           return children
       }
     }
-    
+
     let result = ""
     doc.body.childNodes.forEach(node => {
       result += convertNode(node)
     })
-    
+
     if (stripZW) {
       result = result.replace(/\u200B/g, "")
     }
-    
+
     if (collapseNewlines) {
       result = result.replace(/\n{3,}/g, "\n\n")
     }
-    
+
     return result.trim()
   }
 
@@ -218,20 +221,20 @@ export default function VisualStylePurgerPage() {
   const processPaste = (html: string, plainText: string, mode: PurgeMode = purgeMode) => {
     // If no HTML was pasted (e.g. simple typing), wrap raw text in basic markup to pass parser
     const sourceHtml = html || `<div>${plainText.replace(/\n/g, "<br />")}</div>`
-    
+
     let cleanOutput = ""
     if (mode === "markdown") {
       cleanOutput = htmlToMarkdown(sourceHtml, stripZeroWidth, trimSpacing)
     } else {
       cleanOutput = sanitizeHtml(sourceHtml, mode, stripZeroWidth, trimSpacing)
     }
-    
+
     setOutputText(cleanOutput)
 
     // Calculate metadata/style bloat
     const originalLength = sourceHtml.length
     const cleanedLength = cleanOutput.length
-    
+
     if (originalLength > 0) {
       const reduction = Math.max(0, Math.round(((originalLength - cleanedLength) / originalLength) * 100))
       setPasteStats({
@@ -255,18 +258,18 @@ export default function VisualStylePurgerPage() {
 
   const handlePaste = (e: React.ClipboardEvent) => {
     e.preventDefault()
-    
+
     const html = e.clipboardData.getData("text/html")
     const plainText = e.clipboardData.getData("text/plain")
-    
+
     setInputText(plainText)
     setInputHtml(html)
-    
+
     // Clear visual paste box to display plain text representation
     if (pasteAreaRef.current) {
       pasteAreaRef.current.innerText = plainText.substring(0, 300) + (plainText.length > 300 ? "..." : "")
     }
-    
+
     processPaste(html, plainText)
   }
 
@@ -297,11 +300,11 @@ export default function VisualStylePurgerPage() {
           const textBlob = await item.getType("text/plain")
           text = await textBlob.text()
         }
-        
+
         if (html || text) {
           setInputText(text)
           setInputHtml(html)
-          
+
           if (pasteAreaRef.current) {
             pasteAreaRef.current.innerText = text.substring(0, 300) + (text.length > 300 ? "..." : "")
           }
@@ -317,7 +320,7 @@ export default function VisualStylePurgerPage() {
 
           setOutputText(cleanOutput)
           await navigator.clipboard.writeText(cleanOutput)
-          
+
           const originalLength = sourceHtml.length
           const cleanedLength = cleanOutput.length
           const reduction = Math.max(0, Math.round(((originalLength - cleanedLength) / originalLength) * 100))
@@ -354,17 +357,7 @@ export default function VisualStylePurgerPage() {
     }
   }
 
-  const handleCopy = async () => {
-    if (!outputText) return
-    try {
-      await navigator.clipboard.writeText(outputText)
-    } catch {
-      window.alert("Could not copy. Select the result and copy it manually.")
-      return
-    }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+
 
   return (
     <ToolLayout
@@ -418,7 +411,7 @@ export default function VisualStylePurgerPage() {
 
           <div className="space-y-4 border-t pt-4">
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Filtering Filters</Label>
-            
+
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -481,13 +474,10 @@ export default function VisualStylePurgerPage() {
       previewContent={
         <div className="flex flex-col xl:flex-row gap-5 w-full min-h-[36rem] xl:h-[42rem]">
           {/* Paste Input Container */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <Scissors className="w-3.5 h-3.5 text-slate-400" />
                 1. Paste Styled Text Here
-              </span>
-              <div className="flex gap-2">
+              </span>} actions={<><div className="flex gap-2">
                 <Button
                   onClick={handlePasteAndPurge}
                   size="sm"
@@ -496,16 +486,15 @@ export default function VisualStylePurgerPage() {
                   <Copy className="w-3.5 h-3.5" /> Paste & Purge
                 </Button>
                 {(inputText || inputHtml) && (
-                  <button
+                  <Button type="button" variant="ghost" size="sm"
                     onClick={clearAll}
                     className="text-xs font-semibold text-red-500 hover:text-red-700 hover:underline flex items-center gap-1 cursor-pointer select-none"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Clear
-                  </button>
+                  </Button>
                 )}
-              </div>
-            </div>
-            
+              </div></>}>
+
             {/* Interactive contenteditable area to capture copy payloads */}
             <div
               ref={pasteAreaRef}
@@ -516,33 +505,21 @@ export default function VisualStylePurgerPage() {
               data-placeholder="Paste formatted rich text from Word, Outlook, web, etc. (Ctrl+V / Cmd+V)..."
               style={{ minHeight: "100px" }}
             />
-          </div>
+          </ToolPanel>
 
           {/* Purged Output Container */}
-          <div className="min-w-0 flex-1 flex flex-col bg-background rounded-xl border shadow-xs overflow-hidden">
-            <div className="p-4 border-b bg-slate-50 flex items-center justify-between flex-shrink-0">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <ToolPanel title={<span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                 <AlignLeft className="w-3.5 h-3.5 text-slate-400" />
                 2. Purged Text Output
-              </span>
-              <Button
-                disabled={!outputText}
-                onClick={handleCopy}
-                size="sm"
-                className="h-8 gap-1 text-xs"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Clipboard className="w-3.5 h-3.5" />}
-                {copied ? "Copied!" : "Copy Cleaned"}
-              </Button>
-            </div>
-            
-            <textarea aria-label="Result"
+              </span>} actions={<><CopyButton text={outputText} /></>}>
+
+            <Textarea aria-label="Result"
               readOnly
               value={outputText}
               className="flex-1 p-6 resize-none font-mono text-sm border-0 focus:outline-none focus:ring-0 bg-slate-50/20 text-slate-700 cursor-text"
               placeholder="Cleaned plain-text / structural output will appear here automatically..."
             />
-          </div>
+          </ToolPanel>
 
           {/* Notification Toast */}
           {toastMessage && (

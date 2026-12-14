@@ -75,6 +75,18 @@
     "./layouts/tool-catalog": {
       "import": "./layouts/tool-catalog.ts",
       "require": "./layouts/tool-catalog.ts"
+    },
+    "./forms/native-select": {
+      "import": "./forms/native-select.tsx",
+      "require": "./forms/native-select.tsx"
+    },
+    "./buttons/copy-button": {
+      "import": "./buttons/copy-button.tsx",
+      "require": "./buttons/copy-button.tsx"
+    },
+    "./layouts/tool-panel": {
+      "import": "./layouts/tool-panel.tsx",
+      "require": "./layouts/tool-panel.tsx"
     }
   },
   "peerDependencies": {

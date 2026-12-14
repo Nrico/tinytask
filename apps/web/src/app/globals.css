@@ -363,12 +363,12 @@
 /* Shared workspaces: keep controls readable and both editor panels reachable. */
 @media screen {
   .tool-workspace :is(label, button, select) { font-size: max(0.875rem, 1em); }
-  .tool-workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea) { font-size: 1rem; }
+  .tool-workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select, [role="combobox"]) { font-size: 1rem; }
   .tool-options :is(input:not([type=checkbox]):not([type=radio]), select) { min-height: 2.75rem; }
   .tool-options [class~="text-xs"], .tool-options [class~="text-[10px]"], .tool-options [class~="text-[11px]"] { font-size: 0.875rem; }
   .tool-preview { overflow-x: auto; }
   .tool-preview > div { width: 100%; min-width: 0; }
-  .tool-preview textarea { min-height: 16rem; }
+  .tool-panel textarea { min-height: 18rem; }
   .tool-workspace :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -380,4 +380,16 @@
 
 @media screen and (max-width: 767px) {
   #invoice-print-area { min-width: 36rem; }
+}
+
+@media screen {
+  .tool-options :is(div, label):has(> input[type="checkbox"]):not(:has(input:not([type="checkbox"]))) { min-height: 2.75rem; }
+  .tool-options div:has(> input[type="checkbox"]) > label { display: flex; flex: 1; align-items: center; min-height: 2.75rem; cursor: pointer; }
+  .tool-options input[type="checkbox"], .tool-options input[type="radio"] { accent-color: var(--primary); }
+  .tool-panel-toolbar :is(button, [role="tab"]) { min-height: 2.75rem; }
+  .tool-panel-toolbar > div { max-width: 100%; }
+}
+
+@media screen {
+  .tool-options button:not([role="checkbox"]):not([role="switch"]) { min-height: 2.75rem; }
 }
