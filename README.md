@@ -58,6 +58,18 @@ npm run dev
 
 This runs the dev server in the `apps/web` workspace, making all tools accessible under their relative URL slug paths (e.g., `/tools/qr-generator`).
 
+The optional Python service in `apps/hub` needs its own environment, made once with Python 3.12:
+
+```bash
+python3.12 -m venv apps/hub/.venv
+```
+
+```bash
+apps/hub/.venv/bin/pip install -r apps/hub/requirements.txt
+```
+
+Then `npm run dev:hub` starts it.
+
 ### Production Build
 
 To verify compilation and build the entire monorepo:
